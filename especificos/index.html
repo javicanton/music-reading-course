@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cursos Específicos | MusicaLee</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .coming-hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px;background:radial-gradient(ellipse at 50% 40%, rgba(239,68,68,.07) 0%, transparent 70%);}
+    .level-badge{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#F87171;margin-bottom:16px;}
+    .coming-icon{font-size:5rem;margin-bottom:20px;animation:bounce 2s ease infinite;}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+    .coming-title{font-size:2.2rem;font-weight:900;margin-bottom:12px;}
+    .coming-sub{font-size:1rem;color:var(--text-muted);max-width:520px;margin:0 auto 32px;}
+    .courses-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;max-width:560px;width:100%;margin-bottom:28px;}
+    .course-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center;position:relative;overflow:hidden;}
+    .course-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.02),transparent);pointer-events:none;}
+    .course-icon{font-size:2.2rem;margin-bottom:8px;}
+    .course-name{font-size:.95rem;font-weight:800;margin-bottom:4px;}
+    .course-status{font-size:.75rem;font-weight:700;color:var(--text-dimmed);text-transform:uppercase;letter-spacing:.06em;}
+    .back-link{font-size:.9rem;color:var(--text-muted);text-decoration:none;display:flex;align-items:center;gap:6px;margin-top:8px;transition:var(--transition);}
+    .back-link:hover{color:#F87171;}
+    @media(max-width:480px){.courses-grid{grid-template-columns:1fr 1fr;}}
+  </style>
+</head>
+<body>
+<div class="coming-hero">
+  <div class="level-badge">Cursos Específicos</div>
+  <div class="coming-icon">🎷</div>
+  <h1 class="coming-title">Cursos por Instrumento</h1>
+  <p class="coming-sub">Una vez que domines la lectura musical general, podrás seguir cursos adaptados a tu instrumento favorito, con sus técnicas y repertorio específicos.</p>
+
+  <div class="courses-grid">
+    <div class="course-card">
+      <div class="course-icon">🎹</div>
+      <div class="course-name">Piano</div>
+      <div class="course-status">🔒 Próximamente</div>
+    </div>
+    <div class="course-card">
+      <div class="course-icon">🎸</div>
+      <div class="course-name">Guitarra</div>
+      <div class="course-status">🔒 Próximamente</div>
+    </div>
+    <div class="course-card">
+      <div class="course-icon">🎷</div>
+      <div class="course-name">Saxofón</div>
+      <div class="course-status">🔒 Próximamente</div>
+    </div>
+    <div class="course-card">
+      <div class="course-icon">🎻</div>
+      <div class="course-name">Violín</div>
+      <div class="course-status">🔒 Próximamente</div>
+    </div>
+    <div class="course-card">
+      <div class="course-icon">🎺</div>
+      <div class="course-name">Trompeta</div>
+      <div class="course-status">🔒 Próximamente</div>
+    </div>
+    <div class="course-card">
+      <div class="course-icon">🥁</div>
+      <div class="course-name">Batería</div>
+      <div class="course-status">🔒 Próximamente</div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Volver al inicio</a>
+</div>
+<script src="../js/course.js"></script>
+</body>
+</html>

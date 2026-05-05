@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lección 2 — La Clave de Sol | MusicaLee</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .lesson-header { position:sticky;top:0;z-index:100;background:rgba(10,10,24,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:16px; }
+    .back-btn { font-size:.88rem;font-weight:700;color:var(--text-muted);text-decoration:none;display:flex;align-items:center;gap:5px;transition:var(--transition);white-space:nowrap; }
+    .back-btn:hover { color:#60A5FA; }
+    .lesson-header-info { flex:1;min-width:0; }
+    .lesson-label { font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#60A5FA;margin-bottom:2px; }
+    .lesson-header-title { font-size:1rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+    .progress-dots { display:flex;gap:6px;flex-shrink:0; }
+    .dot { width:8px;height:8px;border-radius:50%;background:var(--border-bright);transition:var(--transition); }
+    .dot--done { background:var(--success); }
+    .dot--active { background:#3B82F6;transform:scale(1.3); }
+    .lesson-page { max-width:740px;margin:0 auto;padding:40px 24px 100px; }
+    .theory-card { background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:28px 32px;margin-bottom:20px;animation:fadeInUp .4s ease both; }
+    .theory-card:nth-child(2){animation-delay:.1s} .theory-card:nth-child(3){animation-delay:.2s}
+    .theory-card h3{margin-bottom:12px;} .theory-card p{font-size:.95rem;}
+    .highlight{display:inline-block;background:rgba(59,130,246,.2);border:1px solid rgba(59,130,246,.35);color:#60A5FA;padding:2px 10px;border-radius:6px;font-weight:700;}
+    .staff-wrap{background:rgba(0,0,0,.25);border-radius:var(--radius);padding:20px 12px;margin:20px 0;overflow:visible;}
+
+    /* ── Clef showcase ── */
+    .clef-hero { text-align:center;padding:32px 20px;background:rgba(59,130,246,.08);border-radius:var(--radius);margin:20px 0; }
+    .clef-symbol { font-size:7rem;color:rgba(255,255,255,.75);font-family:serif;line-height:1;display:block;margin-bottom:8px; }
+    .clef-label  { font-size:.9rem;color:var(--text-muted); }
+
+    /* ── Annotated staff with callout ── */
+    .annotated-wrap { position:relative; margin:20px 0; }
+    .callout {
+      position:absolute;
+      background:rgba(59,130,246,.85);
+      color:#fff;
+      padding:6px 12px;
+      border-radius:6px;
+      font-size:.8rem;font-weight:700;
+      white-space:nowrap;
+      pointer-events:none;
+    }
+    .callout::after {
+      content:'';position:absolute;left:-8px;top:50%;
+      transform:translateY(-50%);
+      border:4px solid transparent;
+      border-right-color:rgba(59,130,246,.85);
+    }
+
+    /* ── Steps / why card ── */
+    .steps { display:flex;flex-direction:column;gap:16px;margin:20px 0; }
+    .step  { display:flex;gap:16px;align-items:flex-start; }
+    .step-num { width:36px;height:36px;border-radius:50%;background:rgba(59,130,246,.2);color:#60A5FA;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0; }
+    .step-body strong{display:block;margin-bottom:4px;} .step-body p{font-size:.88rem;margin:0;}
+
+    /* ── Exercise ── */
+    .exercise-section{background:var(--bg-card);border:1px solid rgba(59,130,246,.3);border-radius:var(--radius-lg);padding:32px;margin-top:36px;}
+    .exercise-title{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:#60A5FA;font-weight:700;margin-bottom:8px;}
+    .exercise-question{font-size:1.2rem;font-weight:800;margin-bottom:6px;}
+    .exercise-hint{font-size:.9rem;color:var(--text-muted);margin-bottom:20px;}
+    .options-col{display:flex;flex-direction:column;gap:10px;}
+    .opt-wide{width:100%;padding:16px 20px;border-radius:var(--radius-sm);border:2px solid var(--border-bright);background:var(--bg-card-2);color:var(--text);font-family:var(--font);font-size:.95rem;font-weight:600;cursor:pointer;transition:var(--transition);text-align:left;display:flex;align-items:center;gap:12px;}
+    .opt-wide:hover{border-color:#3B82F6;background:rgba(59,130,246,.1);}
+    .opt-wide.correct{background:rgba(16,185,129,.2);border-color:var(--success);color:var(--success);}
+    .opt-wide.wrong{background:rgba(239,68,68,.15);border-color:var(--danger);color:var(--danger);}
+    .opt-letter{width:28px;height:28px;border-radius:50%;background:var(--border-bright);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800;flex-shrink:0;}
+    .exercise-feedback{margin-top:14px;padding:14px 18px;border-radius:var(--radius-sm);font-weight:700;font-size:.95rem;display:none;}
+    .exercise-feedback.show{display:block;animation:fadeInUp .3s ease;}
+    .exercise-feedback.ok{background:rgba(16,185,129,.15);color:var(--success);border:1px solid rgba(16,185,129,.3);}
+    .exercise-feedback.err{background:rgba(239,68,68,.12);color:var(--danger);border:1px solid rgba(239,68,68,.25);}
+    .exercise-score{text-align:center;margin-top:14px;font-size:.9rem;color:var(--text-dimmed);}
+    .completion-box{margin-top:32px;background:linear-gradient(135deg,rgba(16,185,129,.1),rgba(6,214,160,.05));border:1px solid rgba(16,185,129,.35);border-radius:var(--radius-lg);padding:36px;text-align:center;display:none;}
+    .completion-box.show{display:block;animation:fadeInUp .5s ease;}
+    .nav-buttons{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px;}
+  </style>
+</head>
+<body>
+<header class="lesson-header">
+  <a href="index.html" class="back-btn">← Nivel 1</a>
+  <div class="lesson-header-info">
+    <div class="lesson-label">Nivel 1 · Lección 2 de 6</div>
+    <div class="lesson-header-title">La Clave de Sol</div>
+  </div>
+  <div class="progress-dots">
+    <div class="dot dot--done"></div>
+    <div class="dot dot--active"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+</header>
+
+<div class="lesson-page">
+
+  <div class="theory-card">
+    <h3>🗝️ ¿Qué es la Clave de Sol?</h3>
+    <p>La <span class="highlight">Clave de Sol</span> es el símbolo que aparece al principio de cada pentagrama. Sin ella, las notas no tienen nombre. La clave le dice a cada línea y espacio <em>qué nota es</em>.</p>
+    <div class="clef-hero">
+      <span class="clef-symbol">𝄞</span>
+      <p class="clef-label">La Clave de Sol — el portal a la lectura musical</p>
+    </div>
+  </div>
+
+  <div class="theory-card">
+    <h3>📍 ¿Por qué se llama "de Sol"?</h3>
+    <p style="margin-bottom:16px">El símbolo de la clave se dibuja enroscándose alrededor de la <strong>segunda línea del pentagrama</strong>. Esa línea recibe el nombre de <span class="highlight">Sol</span>. De ahí su nombre.</p>
+    <div class="staff-wrap" id="annotatedStaff"></div>
+    <p style="font-size:.85rem;color:var(--text-dimmed);text-align:center;margin-top:8px">🔵 La segunda línea (donde se apoya la clave) es Sol</p>
+  </div>
+
+  <div class="theory-card">
+    <h3>🤔 ¿Por qué necesitamos la clave?</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body"><strong>Sin clave, las notas no tienen nombre</strong><p>Un punto en una línea podría ser cualquier nota del universo.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body"><strong>La clave "ancla" las notas</strong><p>Al decir "la 2ª línea es Sol", todo lo demás queda fijado automáticamente.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body"><strong>Hay otras claves (Fa, Do…)</strong><p>Pero la de Sol es la más usada y la que aprenderemos primero.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ejercicio -->
+  <div class="exercise-section">
+    <div class="exercise-title">✏️ Ejercicio</div>
+    <div class="exercise-question" id="exQ">—</div>
+    <div class="exercise-hint" id="exHint">—</div>
+    <div id="exStaffWrap" class="staff-wrap" style="display:none"></div>
+    <div class="options-col" id="exOptions"></div>
+    <div class="exercise-feedback" id="exFb"></div>
+    <div class="exercise-score" id="exScore">Pregunta 1 de 4</div>
+  </div>
+
+  <div class="completion-box" id="completionBox">
+    <div style="font-size:3rem">🎉</div>
+    <h3>¡Lección completada!</h3>
+    <div style="font-size:2rem;margin:12px 0" id="compStars"></div>
+    <p id="compMsg">Ya sabes qué es la Clave de Sol y para qué sirve.</p>
+    <div class="nav-buttons">
+      <a href="index.html" class="btn btn--ghost">↩ Nivel 1</a>
+      <a href="leccion-3.html" class="btn btn--primary btn--lg">Siguiente →</a>
+    </div>
+  </div>
+</div>
+
+<script src="../js/course.js"></script>
+<script src="../js/staff.js"></script>
+<script>
+// ── Annotated staff: highlight line 2 (Sol4, step=2) ──────────────
+(function(){
+  const svg = renderStaff({ notes:['sol4'], active:'sol4', showStems:false, width:480 });
+  document.getElementById('annotatedStaff').innerHTML = svg;
+})();
+
+// ── Exercise ───────────────────────────────────────────────────────
+const QUIZ = [
+  {
+    q: '¿Para qué sirve la Clave de Sol?',
+    hint: 'Elige la respuesta más completa.',
+    opts: [
+      'Para adornar el pentagrama',
+      'Para saber en qué línea empieza la música',
+      'Para dar nombre a las notas del pentagrama',
+      'Para indicar la velocidad de la música'
+    ],
+    correct: 2,
+    fb: { ok:'✅ ¡Exacto! La clave asigna un nombre de nota a cada línea y espacio.', err:'❌ La clave no es decorativa: dice qué nota corresponde a cada línea y espacio.' }
+  },
+  {
+    q: '¿En qué línea se apoya el símbolo de la Clave de Sol?',
+    hint: 'Recuerda que contamos las líneas de abajo a arriba.',
+    opts: ['Línea 1', 'Línea 2', 'Línea 3', 'Línea 5'],
+    correct: 1,
+    fb: { ok:'✅ ¡Correcto! El círculo de la clave se apoya en la 2ª línea, que es Sol.', err:'❌ La clave se apoya en la 2ª línea (contando desde abajo).' }
+  },
+  {
+    q: '¿Qué nota da nombre a la Clave de Sol?',
+    hint: 'La respuesta está en el nombre.',
+    opts: ['Do', 'Re', 'Sol', 'Fa'],
+    correct: 2,
+    showStaff: true,
+    fb: { ok:'✅ ¡Perfecto! Se llama "de Sol" porque ancla la nota Sol en la 2ª línea.', err:'❌ Se llama Clave de Sol porque la 2ª línea recibe el nombre de Sol.' }
+  },
+  {
+    q: '¿Qué ocurre si quitamos la clave del pentagrama?',
+    hint: 'Piensa en lo que aprendiste.',
+    opts: [
+      'La música suena diferente',
+      'Las notas no tienen nombre, no se pueden leer',
+      'Solo cambia la velocidad',
+      'Nada, es solo decorativo'
+    ],
+    correct: 1,
+    fb: { ok:'✅ ¡Exacto! Sin clave, las notas pierden su nombre: el pentagrama no se puede leer.', err:'❌ Sin clave, las líneas no tienen nota asignada y la partitura no se puede leer.' }
+  }
+];
+
+let qIdx = 0, score = 0, done = false;
+function renderQ() {
+  const q = QUIZ[qIdx];
+  done = false;
+  document.getElementById('exQ').textContent    = q.q;
+  document.getElementById('exHint').textContent = q.hint;
+  document.getElementById('exFb').className     = 'exercise-feedback';
+  document.getElementById('exScore').textContent = `Pregunta ${qIdx+1} de ${QUIZ.length} · Aciertos: ${score}`;
+  const stWrap = document.getElementById('exStaffWrap');
+  if (q.showStaff) {
+    stWrap.style.display = 'block';
+    stWrap.innerHTML = renderStaff({ notes:['sol4'], active:'sol4', showLabels:true, showStems:false, width:480 });
+  } else { stWrap.style.display = 'none'; }
+  const letters = ['A','B','C','D'];
+  document.getElementById('exOptions').innerHTML = q.opts.map((o,i) =>
+    `<button class="opt-wide" id="opt${i}" onclick="pick(${i})">
+      <span class="opt-letter">${letters[i]}</span>${o}
+    </button>`
+  ).join('');
+}
+function pick(i) {
+  if (done) return;
+  done = true;
+  const q  = QUIZ[qIdx];
+  const ok = i === q.correct;
+  if (ok) score++;
+  q.opts.forEach((_,j) => {
+    const el = document.getElementById('opt'+j);
+    if (j===q.correct) el.classList.add('correct');
+    if (j===i && !ok)  el.classList.add('wrong');
+    el.disabled = true;
+  });
+  const fb = document.getElementById('exFb');
+  fb.textContent = ok ? q.fb.ok : q.fb.err;
+  fb.className   = 'exercise-feedback show ' + (ok?'ok':'err');
+  ok ? AudioEngine.tone(880,.2,'sine',.3) : AudioEngine.error();
+  qIdx++;
+  if (qIdx < QUIZ.length) setTimeout(renderQ, 1700);
+  else setTimeout(showComp, 1200);
+}
+function showComp() {
+  const stars = score >= 4 ? 3 : score >= 3 ? 2 : 1;
+  Progress.save('n1-l2', stars);
+  document.getElementById('compStars').textContent = '⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  document.getElementById('compMsg').textContent   = stars===3
+    ? '¡Perfecto! Entiendes la Clave de Sol al 100%.'
+    : stars===2 ? '¡Bien! Ya conoces la función de la clave.'
+    : '¡Ya sabes para qué sirve la clave! Repasa si quieres mejorar.';
+  document.getElementById('completionBox').classList.add('show');
+  AudioEngine.success();
+}
+renderQ();
+</script>
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lección 6 — ¡Leo mi primera melodía! | MusicaLee</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .lesson-header{position:sticky;top:0;z-index:100;background:rgba(10,10,24,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:16px;}
+    .back-btn{font-size:.88rem;font-weight:700;color:var(--text-muted);text-decoration:none;display:flex;align-items:center;gap:5px;transition:var(--transition);white-space:nowrap;}
+    .back-btn:hover{color:#60A5FA;}
+    .lesson-header-info{flex:1;min-width:0;}
+    .lesson-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#60A5FA;margin-bottom:2px;}
+    .lesson-header-title{font-size:1rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .progress-dots{display:flex;gap:6px;flex-shrink:0;}
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--border-bright);transition:var(--transition);}
+    .dot--done{background:var(--success);} .dot--active{background:#3B82F6;transform:scale(1.3);}
+    .lesson-page{max-width:740px;margin:0 auto;padding:40px 24px 100px;}
+    .theory-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:28px 32px;margin-bottom:20px;animation:fadeInUp .4s ease both;}
+    .theory-card:nth-child(2){animation-delay:.1s}
+    .theory-card h3{margin-bottom:12px;} .theory-card p{font-size:.95rem;}
+    .highlight{display:inline-block;background:rgba(59,130,246,.2);border:1px solid rgba(59,130,246,.35);color:#60A5FA;padding:2px 10px;border-radius:6px;font-weight:700;}
+
+    /* ── Karaoke section ── */
+    .karaoke-section{background:var(--bg-card);border:1px solid rgba(139,92,246,.35);border-radius:var(--radius-lg);padding:32px;margin-bottom:24px;animation:fadeInUp .4s ease both;animation-delay:.15s;}
+    .karaoke-title{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:#A78BFA;font-weight:700;margin-bottom:4px;}
+    .karaoke-piece{font-size:1.3rem;font-weight:900;margin-bottom:4px;}
+    .karaoke-sub{font-size:.88rem;color:var(--text-muted);margin-bottom:24px;}
+
+    /* ── Score (partitura) ── */
+    .score-wrap{background:rgba(0,0,0,.3);border-radius:var(--radius);padding:16px 8px;margin-bottom:20px;overflow-x:auto;}
+    #scoreCanvas{display:block;margin:0 auto;}
+
+    /* ── Note name display ── */
+    .note-display{text-align:center;min-height:48px;margin-bottom:16px;}
+    .note-name-big{font-size:2.8rem;font-weight:900;color:#A78BFA;transition:all .15s ease;display:inline-block;}
+    .note-name-big.flash{animation:noteFlash .3s ease;}
+    @keyframes noteFlash{0%{transform:scale(1.4);color:#fff;}100%{transform:scale(1);color:#A78BFA;}}
+
+    /* ── Controls ── */
+    .controls-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;}
+    .speed-row{display:flex;gap:8px;justify-content:center;align-items:center;font-size:.88rem;color:var(--text-muted);margin-bottom:8px;}
+    .speed-btn{padding:5px 14px;border-radius:20px;border:1px solid var(--border-bright);background:var(--bg-card-2);color:var(--text-muted);font-size:.82rem;font-weight:700;cursor:pointer;transition:var(--transition);}
+    .speed-btn:hover,.speed-btn.active{border-color:#8B5CF6;color:#A78BFA;background:rgba(139,92,246,.15);}
+
+    /* ── Note tiles ── */
+    .note-tiles{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:20px 0;}
+    .ntile{width:44px;height:44px;border-radius:var(--radius-sm);border:2px solid var(--border);background:var(--bg-card-2);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;cursor:pointer;transition:var(--transition);color:var(--text-muted);}
+    .ntile:hover{border-color:#8B5CF6;color:#A78BFA;transform:translateY(-2px);}
+    .ntile.current{border-color:#A78BFA;background:rgba(139,92,246,.25);color:#fff;transform:scale(1.15);box-shadow:0 0 14px rgba(139,92,246,.5);}
+    .ntile.played{border-color:var(--success);background:rgba(16,185,129,.15);color:var(--success);}
+
+    /* ── Challenge ── */
+    .challenge-section{background:var(--bg-card);border:1px solid rgba(59,130,246,.3);border-radius:var(--radius-lg);padding:32px;margin-top:24px;}
+    .challenge-title{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:#60A5FA;font-weight:700;margin-bottom:8px;}
+    .challenge-question{font-size:1.15rem;font-weight:800;margin-bottom:6px;}
+    .challenge-hint{font-size:.9rem;color:var(--text-muted);margin-bottom:20px;}
+    .staff-wrap{background:rgba(0,0,0,.25);border-radius:var(--radius);padding:20px 12px;margin:16px 0;overflow:visible;}
+    .options-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;}
+    .opt-btn{flex:1;min-width:60px;padding:12px 8px;border-radius:var(--radius-sm);border:2px solid var(--border-bright);background:var(--bg-card-2);color:var(--text);font-family:var(--font);font-size:.95rem;font-weight:800;cursor:pointer;transition:var(--transition);}
+    .opt-btn:hover{border-color:#3B82F6;background:rgba(59,130,246,.12);}
+    .opt-btn.correct{background:rgba(16,185,129,.2);border-color:var(--success);color:var(--success);}
+    .opt-btn.wrong{background:rgba(239,68,68,.15);border-color:var(--danger);color:var(--danger);}
+    .challenge-feedback{margin-top:14px;padding:14px 18px;border-radius:var(--radius-sm);font-weight:700;font-size:.95rem;display:none;}
+    .challenge-feedback.show{display:block;animation:fadeInUp .3s ease;}
+    .challenge-feedback.ok{background:rgba(16,185,129,.15);color:var(--success);border:1px solid rgba(16,185,129,.3);}
+    .challenge-feedback.err{background:rgba(239,68,68,.12);color:var(--danger);border:1px solid rgba(239,68,68,.25);}
+    .challenge-score{text-align:center;margin-top:14px;font-size:.9rem;color:var(--text-dimmed);}
+
+    /* ── Completion ── */
+    .completion-box{margin-top:32px;background:linear-gradient(135deg,rgba(16,185,129,.1),rgba(139,92,246,.08));border:1px solid rgba(16,185,129,.35);border-radius:var(--radius-lg);padding:40px;text-align:center;display:none;}
+    .completion-box.show{display:block;animation:fadeInUp .5s ease;}
+    .nav-buttons{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px;}
+    .level-badge{display:inline-block;background:linear-gradient(135deg,#8B5CF6,#06D6A0);color:#fff;font-weight:900;font-size:1rem;padding:8px 20px;border-radius:50px;margin:12px auto;}
+  </style>
+</head>
+<body>
+<header class="lesson-header">
+  <a href="index.html" class="back-btn">← Nivel 1</a>
+  <div class="lesson-header-info">
+    <div class="lesson-label">Nivel 1 · Lección 6 de 6</div>
+    <div class="lesson-header-title">¡Leo mi primera melodía!</div>
+  </div>
+  <div class="progress-dots">
+    <div class="dot dot--done"></div><div class="dot dot--done"></div>
+    <div class="dot dot--done"></div><div class="dot dot--done"></div>
+    <div class="dot dot--done"></div><div class="dot dot--active"></div>
+  </div>
+</header>
+
+<div class="lesson-page">
+
+  <div class="theory-card">
+    <h3>🎉 ¡Ya sabes leer notas!</h3>
+    <p>Has aprendido las 7 notas musicales y el Do central. Ahora vas a usar todo eso para leer una <span class="highlight">melodía real</span>: el comienzo de la <strong>Oda a la Alegría</strong> de Beethoven.</p>
+    <p style="margin-top:12px;font-size:.92rem;color:var(--text-muted)">La melodía usa exactamente las notas que ya conoces: <strong>Do, Re, Mi, Fa y Sol</strong>. ¡Estás preparado!</p>
+  </div>
+
+  <!-- Karaoke player -->
+  <div class="karaoke-section">
+    <div class="karaoke-title">🎼 Partitura interactiva</div>
+    <div class="karaoke-piece">Oda a la Alegría</div>
+    <div class="karaoke-sub">Beethoven · Sinfonía n.º 9 · Tema principal · Simplificado</div>
+
+    <div class="score-wrap">
+      <svg id="scoreCanvas" width="680" height="130"></svg>
+    </div>
+
+    <div class="note-display">
+      <span class="note-name-big" id="noteNameBig">—</span>
+    </div>
+
+    <div class="note-tiles" id="noteTiles"></div>
+
+    <div class="speed-row">
+      Velocidad:
+      <button class="speed-btn active" id="spd1" onclick="setSpeed(1)">Lenta</button>
+      <button class="speed-btn" id="spd2" onclick="setSpeed(2)">Normal</button>
+      <button class="speed-btn" id="spd3" onclick="setSpeed(3)">Rápida</button>
+    </div>
+
+    <div class="controls-row">
+      <button class="btn btn--primary btn--lg" id="playBtn" onclick="togglePlay()">▶ Reproducir</button>
+      <button class="btn btn--ghost" onclick="resetMelody()">↺ Reiniciar</button>
+    </div>
+  </div>
+
+  <!-- Challenge exercise -->
+  <div class="challenge-section" id="challengeSection">
+    <div class="challenge-title">✏️ Desafío final</div>
+    <div class="challenge-question" id="chQ">¿Qué nota es?</div>
+    <div class="challenge-hint" id="chHint">Identifica la nota resaltada de la melodía.</div>
+    <div class="staff-wrap" id="chStaff"></div>
+    <div class="options-row" id="chOptions"></div>
+    <div class="challenge-feedback" id="chFb"></div>
+    <div class="challenge-score" id="chScore">Pregunta 1 de 5</div>
+  </div>
+
+  <div class="completion-box" id="completionBox">
+    <div style="font-size:3.5rem">🎉</div>
+    <h3 style="font-size:1.5rem">¡Nivel 1 completado!</h3>
+    <div class="level-badge">🏆 Lector musical nivel 1</div>
+    <div style="font-size:2rem;margin:12px 0" id="compStars"></div>
+    <p id="compMsg" style="font-size:1rem;margin-bottom:8px">¡Ya lees música de verdad!</p>
+    <p style="font-size:.88rem;color:var(--text-muted)">Has aprendido el pentagrama, la Clave de Sol, las 7 notas y el Do central.</p>
+    <div class="nav-buttons">
+      <a href="index.html" class="btn btn--ghost">↩ Nivel 1</a>
+      <a href="../index.html" class="btn btn--primary btn--lg">🏠 Página principal →</a>
+    </div>
+  </div>
+</div>
+
+<script src="../js/course.js"></script>
+<script src="../js/staff.js"></script>
+<script>
+// ══════════════════════════════════════════════════════════
+//  ODA A LA ALEGRÍA — melody data
+// ══════════════════════════════════════════════════════════
+const MELODY = [
+  'mi4','mi4','fa4','sol4','sol4','fa4','mi4','re4',
+  'do4','do4','re4','mi4','mi4','re4','re4'
+];
+
+// Speed settings: ms per beat
+const SPEEDS = { 1: 620, 2: 420, 3: 270 };
+let currentSpeed = 1;
+let playInterval = null;
+let playIdx = 0;
+let isPlaying = false;
+
+// ── Build note tiles ────────────────────────────────────────
+function buildTiles() {
+  const wrap = document.getElementById('noteTiles');
+  wrap.innerHTML = MELODY.map((id, i) => {
+    const n = NOTES[id];
+    return `<div class="ntile" id="tile${i}" title="${n.label}">${n.label}</div>`;
+  }).join('');
+}
+buildTiles();
+
+// ── Draw score SVG ──────────────────────────────────────────
+function drawScore(activeIdx = -1) {
+  const svg = document.getElementById('scoreCanvas');
+  const W = 680, H = 130;
+  const MARGIN_L = 68;
+  const noteCount = MELODY.length;
+  const spacing = (W - MARGIN_L - 20) / noteCount;
+  const baseY = 78; // line 1 (Mi4) y-pos within SVG
+  const stepH = 8;
+  const lineColor = '#4a4a6a';
+  const noteColor = '#8B5CF6';
+  const activeColor = '#ffffff';
+  const playedColor = '#06D6A0';
+
+  function noteYsvg(step) { return baseY - step * stepH; }
+
+  let out = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">`;
+
+  // Background
+  out += `<rect width="${W}" height="${H}" fill="transparent"/>`;
+
+  // Staff lines (5 lines, steps 0,2,4,6,8 → y=78,62,46,30,14)
+  for (let ln = 0; ln < 5; ln++) {
+    const ly = noteYsvg(ln * 2);
+    out += `<line x1="4" y1="${ly}" x2="${W-4}" y2="${ly}" stroke="${lineColor}" stroke-width="1.2"/>`;
+  }
+
+  // Treble clef (simplified text symbol)
+  out += `<text x="10" y="${baseY + 4}" font-size="68" font-family="serif" fill="rgba(255,255,255,0.55)" dominant-baseline="auto">𝄞</text>`;
+
+  // Notes
+  MELODY.forEach((id, i) => {
+    const n = NOTES[id];
+    const cx = MARGIN_L + i * spacing + spacing / 2;
+    const cy = noteYsvg(n.step);
+    const rx = 8, ry = 5.5;
+
+    let fill, stroke;
+    if (i < activeIdx) {
+      fill = 'rgba(6,214,160,.3)'; stroke = playedColor;
+    } else if (i === activeIdx) {
+      fill = activeColor; stroke = activeColor;
+    } else {
+      fill = 'rgba(139,92,246,.35)'; stroke = noteColor;
+    }
+
+    // Ledger line for do4 (step=-2)
+    if (n.step === -2) {
+      out += `<line x1="${cx-12}" y1="${cy}" x2="${cx+12}" y2="${cy}" stroke="${stroke}" stroke-width="1.4"/>`;
+    }
+
+    // Note head
+    out += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${stroke}" stroke-width="1.5" transform="rotate(-18,${cx},${cy})"/>`;
+
+    // Stem (up for notes on/below line 3 = step ≤ 4)
+    if (n.step <= 4) {
+      out += `<line x1="${cx+rx-1}" y1="${cy}" x2="${cx+rx-1}" y2="${cy-28}" stroke="${stroke}" stroke-width="1.5"/>`;
+    } else {
+      out += `<line x1="${cx-rx+1}" y1="${cy}" x2="${cx-rx+1}" y2="${cy+28}" stroke="${stroke}" stroke-width="1.5"/>`;
+    }
+
+    // Label below note
+    const labelY = baseY + 26;
+    const labelColor = i < activeIdx ? playedColor : i === activeIdx ? '#fff' : 'rgba(180,180,220,.5)';
+    out += `<text x="${cx}" y="${labelY}" text-anchor="middle" font-size="9" font-family="system-ui,sans-serif" fill="${labelColor}" font-weight="700">${n.label}</text>`;
+  });
+
+  out += `</svg>`;
+  svg.outerHTML = out;
+  // Re-reference after outerHTML replacement
+  document.querySelector('#scoreCanvas') || document.getElementById('scoreCanvas');
+}
+
+// Initial draw
+(function initScore() {
+  // The svg id may be lost after outerHTML trick — use a container approach
+  const wrap = document.querySelector('.score-wrap');
+  const W = 680, H = 130;
+  const MARGIN_L = 68;
+  const noteCount = MELODY.length;
+  const spacing = (W - MARGIN_L - 20) / noteCount;
+  const baseY = 78;
+  const stepH = 8;
+
+  function noteYsvg(step) { return baseY - step * stepH; }
+
+  let out = `<svg id="scoreCanvas" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" style="display:block;margin:0 auto">`;
+  out += `<rect width="${W}" height="${H}" fill="transparent"/>`;
+  for (let ln = 0; ln < 5; ln++) {
+    const ly = noteYsvg(ln * 2);
+    out += `<line x1="4" y1="${ly}" x2="${W-4}" y2="${ly}" stroke="#4a4a6a" stroke-width="1.2"/>`;
+  }
+  out += `<text x="10" y="${baseY+4}" font-size="68" font-family="serif" fill="rgba(255,255,255,0.55)" dominant-baseline="auto">𝄞</text>`;
+
+  MELODY.forEach((id, i) => {
+    const n = NOTES[id];
+    const cx = MARGIN_L + i * spacing + spacing / 2;
+    const cy = noteYsvg(n.step);
+    if (n.step === -2) {
+      out += `<line x1="${cx-12}" y1="${cy}" x2="${cx+12}" y2="${cy}" stroke="#8B5CF6" stroke-width="1.4"/>`;
+    }
+    out += `<ellipse cx="${cx}" cy="${cy}" rx="8" ry="5.5" fill="rgba(139,92,246,.35)" stroke="#8B5CF6" stroke-width="1.5" transform="rotate(-18,${cx},${cy})"/>`;
+    if (n.step <= 4) {
+      out += `<line x1="${cx+7}" y1="${cy}" x2="${cx+7}" y2="${cy-28}" stroke="#8B5CF6" stroke-width="1.5"/>`;
+    } else {
+      out += `<line x1="${cx-7}" y1="${cy}" x2="${cx-7}" y2="${cy+28}" stroke="#8B5CF6" stroke-width="1.5"/>`;
+    }
+    out += `<text x="${cx}" y="${baseY+26}" text-anchor="middle" font-size="9" font-family="system-ui,sans-serif" fill="rgba(180,180,220,.5)" font-weight="700">${n.label}</text>`;
+  });
+  out += `</svg>`;
+  wrap.innerHTML = out;
+})();
+
+function updateScore(activeIdx) {
+  const wrap = document.querySelector('.score-wrap');
+  const W = 680, H = 130;
+  const MARGIN_L = 68;
+  const spacing = (W - MARGIN_L - 20) / MELODY.length;
+  const baseY = 78, stepH = 8;
+  const noteYsvg = step => baseY - step * stepH;
+
+  let out = `<svg id="scoreCanvas" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" style="display:block;margin:0 auto">`;
+  out += `<rect width="${W}" height="${H}" fill="transparent"/>`;
+  for (let ln = 0; ln < 5; ln++) {
+    const ly = noteYsvg(ln * 2);
+    out += `<line x1="4" y1="${ly}" x2="${W-4}" y2="${ly}" stroke="#4a4a6a" stroke-width="1.2"/>`;
+  }
+  out += `<text x="10" y="${baseY+4}" font-size="68" font-family="serif" fill="rgba(255,255,255,0.55)" dominant-baseline="auto">𝄞</text>`;
+
+  MELODY.forEach((id, i) => {
+    const n = NOTES[id];
+    const cx = MARGIN_L + i * spacing + spacing / 2;
+    const cy = noteYsvg(n.step);
+
+    let fill, stroke;
+    if (i < activeIdx)      { fill='rgba(6,214,160,.3)'; stroke='#06D6A0'; }
+    else if (i === activeIdx){ fill='#ffffff'; stroke='#ffffff'; }
+    else                     { fill='rgba(139,92,246,.35)'; stroke='#8B5CF6'; }
+
+    if (n.step === -2) {
+      out += `<line x1="${cx-12}" y1="${cy}" x2="${cx+12}" y2="${cy}" stroke="${stroke}" stroke-width="1.4"/>`;
+    }
+    out += `<ellipse cx="${cx}" cy="${cy}" rx="8" ry="5.5" fill="${fill}" stroke="${stroke}" stroke-width="1.5" transform="rotate(-18,${cx},${cy})"/>`;
+    if (n.step <= 4) {
+      out += `<line x1="${cx+7}" y1="${cy}" x2="${cx+7}" y2="${cy-28}" stroke="${stroke}" stroke-width="1.5"/>`;
+    } else {
+      out += `<line x1="${cx-7}" y1="${cy}" x2="${cx-7}" y2="${cy+28}" stroke="${stroke}" stroke-width="1.5"/>`;
+    }
+    const labelColor = i < activeIdx ? '#06D6A0' : i === activeIdx ? '#fff' : 'rgba(180,180,220,.5)';
+    out += `<text x="${cx}" y="${baseY+26}" text-anchor="middle" font-size="9" font-family="system-ui,sans-serif" fill="${labelColor}" font-weight="700">${n.label}</text>`;
+  });
+  out += `</svg>`;
+  wrap.innerHTML = out;
+}
+
+// ── Tile highlight ──────────────────────────────────────────
+function updateTiles(activeIdx) {
+  document.querySelectorAll('.ntile').forEach((t, i) => {
+    t.className = 'ntile';
+    if (i < activeIdx)    t.classList.add('played');
+    if (i === activeIdx)  t.classList.add('current');
+  });
+}
+
+// ── Play / stop ─────────────────────────────────────────────
+function togglePlay() {
+  if (isPlaying) { stopPlay(); return; }
+  isPlaying = true;
+  document.getElementById('playBtn').textContent = '⏹ Detener';
+  playIdx = 0;
+  playStep();
+}
+
+function playStep() {
+  if (playIdx >= MELODY.length) {
+    stopPlay(true);
+    return;
+  }
+  const id = MELODY[playIdx];
+  const n = NOTES[id];
+
+  // Update UI
+  updateScore(playIdx);
+  updateTiles(playIdx);
+  const nameEl = document.getElementById('noteNameBig');
+  nameEl.textContent = n.label + (id === 'do4' ? '₄' : id === 'do5' ? '₅' : '');
+  nameEl.className = 'note-name-big flash';
+
+  // Play sound
+  playNoteId(id, SPEEDS[currentSpeed] / 1000 * 0.85);
+
+  playIdx++;
+  playInterval = setTimeout(playStep, SPEEDS[currentSpeed]);
+}
+
+function stopPlay(finished = false) {
+  clearTimeout(playInterval);
+  isPlaying = false;
+  document.getElementById('playBtn').textContent = '▶ Reproducir';
+  if (finished) {
+    updateScore(MELODY.length); // all played
+    updateTiles(MELODY.length);
+    document.getElementById('noteNameBig').textContent = '🎵';
+    AudioEngine.success();
+    // unlock challenge
+    setTimeout(() => {
+      document.getElementById('challengeSection').scrollIntoView({ behavior:'smooth', block:'start' });
+    }, 800);
+  }
+}
+
+function resetMelody() {
+  stopPlay();
+  playIdx = 0;
+  updateScore(-1);
+  updateTiles(-1);
+  document.getElementById('noteNameBig').textContent = '—';
+}
+
+function setSpeed(s) {
+  currentSpeed = s;
+  [1,2,3].forEach(n => {
+    document.getElementById('spd'+n).className = 'speed-btn' + (n===s?' active':'');
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  CHALLENGE — identify notes from the melody
+// ══════════════════════════════════════════════════════════
+const CHALLENGE_POOL = ['mi4','fa4','sol4','re4','do4'];
+const OPT_LBLS = ['Do','Re','Mi','Fa','Sol','La','Si'];
+const EX_POOL  = ['do4','re4','mi4','fa4','sol4','la4','si4'];
+
+// Pick 5 unique notes from melody for the challenge
+const CH_ROUNDS = [...CHALLENGE_POOL].sort(()=>Math.random()-.5).slice(0,5);
+let chIdx=0, chScore=0, chDone=false;
+
+function renderChallenge() {
+  chDone = false;
+  const id = CH_ROUNDS[chIdx];
+  document.getElementById('chStaff').innerHTML =
+    renderStaff({ notes:[id], showLabels:false, solo:true, width:480,
+                  extraH: NOTES[id].step < 0 ? 20 : 0 });
+  document.getElementById('chOptions').innerHTML = OPT_LBLS.map((lbl,i) =>
+    `<button class="opt-btn" onclick="checkCh('${EX_POOL[i]}')">${lbl}</button>`
+  ).join('');
+  document.getElementById('chFb').className = 'challenge-feedback';
+  document.getElementById('chScore').textContent = `Pregunta ${chIdx+1} de 5 · Aciertos: ${chScore}`;
+}
+
+function checkCh(chosen) {
+  if (chDone) return;
+  chDone = true;
+  const correct = CH_ROUNDS[chIdx];
+  const ok = chosen === correct;
+  if (ok) chScore++;
+  document.querySelectorAll('#chOptions .opt-btn').forEach((b,i) => {
+    if (EX_POOL[i]===correct)        b.classList.add('correct');
+    if (EX_POOL[i]===chosen && !ok)  b.classList.add('wrong');
+    b.disabled = true;
+  });
+  const fb = document.getElementById('chFb');
+  fb.textContent = ok
+    ? `✅ ¡Correcto! Es ${NOTES[correct].label}${correct==='do4'?' (Do central, con línea adicional)':''}.`
+    : `❌ Era ${NOTES[correct].label}. ${correct==='do4'?'Recuerda la línea adicional bajo el pentagrama.':'Fíjate en la posición de la nota.'}`;
+  fb.className = 'challenge-feedback show ' + (ok?'ok':'err');
+  ok ? AudioEngine.tone(880,.2,'sine',.3) : AudioEngine.error();
+  document.getElementById('chStaff').innerHTML =
+    renderStaff({ notes:[correct], active:correct, showLabels:true, solo:true, width:480,
+                  extraH: NOTES[correct].step < 0 ? 20 : 0 });
+  chIdx++;
+  if (chIdx < 5) setTimeout(renderChallenge, 1800);
+  else setTimeout(showCompletion, 1200);
+}
+
+function showCompletion() {
+  const stars = chScore >= 5 ? 3 : chScore >= 3 ? 2 : 1;
+  Progress.save('n1-l6', stars);
+  document.getElementById('compStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3-stars);
+  document.getElementById('compMsg').textContent = stars === 3
+    ? '¡Perfecto! Identificas todas las notas de la melodía sin dudar.'
+    : stars === 2 ? '¡Muy bien! Ya lees música de verdad.'
+    : '¡Enhorabuena! Has completado el Nivel 1. ¡Sigue practicando!';
+  document.getElementById('completionBox').classList.add('show');
+  AudioEngine.success();
+  setTimeout(() => {
+    document.getElementById('completionBox').scrollIntoView({ behavior:'smooth', block:'center' });
+  }, 400);
+}
+
+renderChallenge();
+</script>
+</body>
+</html>

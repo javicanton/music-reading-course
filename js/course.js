@@ -31,16 +31,16 @@ const COURSE_DATA = {
       emoji: '🎼',
       color: '#3B82F6',
       gradient: 'linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%)',
-      available: false,
+      available: true,
       description: 'Aprende a leer el pentagrama, la clave de Sol y las siete notas musicales.',
-      url: '#',
+      url: 'nivel-1/index.html',
       lessons: [
-        { id: 'n1-l1', title: 'Las cinco líneas',               url: '#', duration: '10 min' },
-        { id: 'n1-l2', title: 'La Clave de Sol',                url: '#', duration: '10 min' },
-        { id: 'n1-l3', title: 'Do, Re, Mi…',                    url: '#', duration: '15 min' },
-        { id: 'n1-l4', title: 'La, Si, Do',                     url: '#', duration: '12 min' },
-        { id: 'n1-l5', title: 'Las notas bajo el pentagrama',   url: '#', duration: '10 min' },
-        { id: 'n1-l6', title: '¡Leo mi primera melodía!',        url: '#', duration: '15 min' }
+        { id: 'n1-l1', title: 'Las cinco líneas',               url: 'nivel-1/leccion-1.html', duration: '10 min' },
+        { id: 'n1-l2', title: 'La Clave de Sol',                url: 'nivel-1/leccion-2.html', duration: '10 min' },
+        { id: 'n1-l3', title: 'Do, Re, Mi…',                    url: 'nivel-1/leccion-3.html', duration: '15 min' },
+        { id: 'n1-l4', title: 'La, Si, Do',                     url: 'nivel-1/leccion-4.html', duration: '12 min' },
+        { id: 'n1-l5', title: 'Notas bajo el pentagrama',         url: 'nivel-1/leccion-5.html', duration: '10 min' },
+        { id: 'n1-l6', title: '¡Leo mi primera melodía!',        url: 'nivel-1/leccion-6.html', duration: '15 min' }
       ]
     },
     {

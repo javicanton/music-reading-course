@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lección 4 — La, Si, Do | MusicaLee</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .lesson-header{position:sticky;top:0;z-index:100;background:rgba(10,10,24,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:16px;}
+    .back-btn{font-size:.88rem;font-weight:700;color:var(--text-muted);text-decoration:none;display:flex;align-items:center;gap:5px;transition:var(--transition);white-space:nowrap;}
+    .back-btn:hover{color:#60A5FA;}
+    .lesson-header-info{flex:1;min-width:0;}
+    .lesson-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#60A5FA;margin-bottom:2px;}
+    .lesson-header-title{font-size:1rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .progress-dots{display:flex;gap:6px;flex-shrink:0;}
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--border-bright);transition:var(--transition);}
+    .dot--done{background:var(--success);} .dot--active{background:#3B82F6;transform:scale(1.3);}
+    .lesson-page{max-width:740px;margin:0 auto;padding:40px 24px 100px;}
+    .theory-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:28px 32px;margin-bottom:20px;animation:fadeInUp .4s ease both;}
+    .theory-card:nth-child(2){animation-delay:.1s}
+    .theory-card h3{margin-bottom:12px;} .theory-card p{font-size:.95rem;}
+    .highlight{display:inline-block;background:rgba(59,130,246,.2);border:1px solid rgba(59,130,246,.35);color:#60A5FA;padding:2px 10px;border-radius:6px;font-weight:700;}
+    .staff-wrap{background:rgba(0,0,0,.25);border-radius:var(--radius);padding:20px 12px;margin:16px 0;overflow:visible;}
+
+    /* ── 7-note full scale ── */
+    .scale-row{display:flex;gap:8px;margin:20px 0;flex-wrap:wrap;justify-content:center;}
+    .scale-chip{padding:10px 16px;border-radius:50px;font-weight:900;font-size:1rem;cursor:pointer;transition:var(--transition);border:2px solid transparent;user-select:none;}
+    .scale-chip:hover{transform:translateY(-2px);}
+    .scale-chip.c1{background:rgba(139,92,246,.2);color:#A78BFA;border-color:rgba(139,92,246,.3);}
+    .scale-chip.c2{background:rgba(59,130,246,.2);color:#60A5FA;border-color:rgba(59,130,246,.3);}
+    .scale-chip.c3{background:rgba(16,185,129,.2);color:#34D399;border-color:rgba(16,185,129,.3);}
+    .scale-chip.c4{background:rgba(245,158,11,.2);color:#FCD34D;border-color:rgba(245,158,11,.3);}
+    .scale-chip.c5{background:rgba(239,68,68,.2);color:#F87171;border-color:rgba(239,68,68,.3);}
+    .scale-chip.c6{background:rgba(168,85,247,.2);color:#D8B4FE;border-color:rgba(168,85,247,.3);}
+    .scale-chip.c7{background:rgba(6,182,212,.2);color:#67E8F9;border-color:rgba(6,182,212,.3);}
+    .scale-chip.c8{background:rgba(139,92,246,.2);color:#A78BFA;border-color:rgba(139,92,246,.3);}
+    .scale-chip.active{filter:brightness(1.3);transform:scale(1.08);}
+
+    /* ── Piano + staff ── */
+    .connector-section{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;margin-bottom:20px;}
+    .connector-section h3{margin-bottom:16px;}
+    .piano-label{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dimmed);text-align:center;margin-bottom:10px;}
+
+    /* ── Exercise ── */
+    .exercise-section{background:var(--bg-card);border:1px solid rgba(59,130,246,.3);border-radius:var(--radius-lg);padding:32px;margin-top:36px;}
+    .exercise-title{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:#60A5FA;font-weight:700;margin-bottom:8px;}
+    .exercise-question{font-size:1.2rem;font-weight:800;margin-bottom:6px;}
+    .exercise-hint{font-size:.9rem;color:var(--text-muted);margin-bottom:20px;}
+    .options-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;}
+    .opt-btn{flex:1;min-width:60px;padding:12px 8px;border-radius:var(--radius-sm);border:2px solid var(--border-bright);background:var(--bg-card-2);color:var(--text);font-family:var(--font);font-size:.95rem;font-weight:800;cursor:pointer;transition:var(--transition);}
+    .opt-btn:hover{border-color:#3B82F6;background:rgba(59,130,246,.12);}
+    .opt-btn.correct{background:rgba(16,185,129,.2);border-color:var(--success);color:var(--success);}
+    .opt-btn.wrong{background:rgba(239,68,68,.15);border-color:var(--danger);color:var(--danger);}
+    .exercise-feedback{margin-top:14px;padding:14px 18px;border-radius:var(--radius-sm);font-weight:700;font-size:.95rem;display:none;}
+    .exercise-feedback.show{display:block;animation:fadeInUp .3s ease;}
+    .exercise-feedback.ok{background:rgba(16,185,129,.15);color:var(--success);border:1px solid rgba(16,185,129,.3);}
+    .exercise-feedback.err{background:rgba(239,68,68,.12);color:var(--danger);border:1px solid rgba(239,68,68,.25);}
+    .exercise-score{text-align:center;margin-top:14px;font-size:.9rem;color:var(--text-dimmed);}
+    .completion-box{margin-top:32px;background:linear-gradient(135deg,rgba(16,185,129,.1),rgba(6,214,160,.05));border:1px solid rgba(16,185,129,.35);border-radius:var(--radius-lg);padding:36px;text-align:center;display:none;}
+    .completion-box.show{display:block;animation:fadeInUp .5s ease;}
+    .nav-buttons{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px;}
+  </style>
+</head>
+<body>
+<header class="lesson-header">
+  <a href="index.html" class="back-btn">← Nivel 1</a>
+  <div class="lesson-header-info">
+    <div class="lesson-label">Nivel 1 · Lección 4 de 6</div>
+    <div class="lesson-header-title">La, Si, Do</div>
+  </div>
+  <div class="progress-dots">
+    <div class="dot dot--done"></div><div class="dot dot--done"></div>
+    <div class="dot dot--done"></div><div class="dot dot--active"></div>
+    <div class="dot"></div><div class="dot"></div>
+  </div>
+</header>
+
+<div class="lesson-page">
+
+  <div class="theory-card">
+    <h3>🎵 La escala completa: Do, Re, Mi, Fa, Sol, La, Si</h3>
+    <p>Ya conoces las cinco primeras notas. Ahora añadimos tres más para completar la <span class="highlight">escala musical</span>. Después del Sol vienen La, Si y de nuevo Do (pero un Do más agudo).</p>
+    <div class="scale-row">
+      <div class="scale-chip c1" onclick="playScale('do4')">Do</div>
+      <div class="scale-chip c2" onclick="playScale('re4')">Re</div>
+      <div class="scale-chip c3" onclick="playScale('mi4')">Mi</div>
+      <div class="scale-chip c4" onclick="playScale('fa4')">Fa</div>
+      <div class="scale-chip c5" onclick="playScale('sol4')">Sol</div>
+      <div class="scale-chip c6" onclick="playScale('la4')">La</div>
+      <div class="scale-chip c7" onclick="playScale('si4')">Si</div>
+      <div class="scale-chip c8" onclick="playScale('do5')">Do</div>
+    </div>
+    <div class="staff-wrap" id="scaleStaff"></div>
+    <div style="text-align:center;margin-top:8px">
+      <button class="btn btn--primary btn--sm" onclick="playFullScale()">▶ Escuchar la escala completa</button>
+    </div>
+  </div>
+
+  <!-- Piano full octave -->
+  <div class="connector-section">
+    <h3>🎹 Teclado completo Do4–Do5</h3>
+    <p style="margin-bottom:20px;font-size:.95rem">Ahora tienes las 8 notas. Pulsa cada una para ver dónde cae en el pentagrama.</p>
+    <p class="piano-label">Teclado</p>
+    <div id="pianoWrap"></div>
+    <p class="piano-label" style="margin-top:20px">Pentagrama</p>
+    <div class="staff-wrap" id="connectedStaff"></div>
+    <div style="text-align:center;margin-top:10px;min-height:28px">
+      <span id="noteDisplay" style="font-size:1.3rem;font-weight:900;color:var(--primary-light)"></span>
+    </div>
+  </div>
+
+  <!-- Exercise -->
+  <div class="exercise-section">
+    <div class="exercise-title">✏️ Ejercicio</div>
+    <div class="exercise-question">¿Qué nota es?</div>
+    <div class="exercise-hint">Ahora incluye las 7 notas. Identifica la nota marcada en el pentagrama.</div>
+    <div class="staff-wrap" id="exStaff"></div>
+    <div class="options-row" id="exOptions"></div>
+    <div class="exercise-feedback" id="exFb"></div>
+    <div class="exercise-score" id="exScore">Pregunta 1 de 7</div>
+  </div>
+
+  <div class="completion-box" id="completionBox">
+    <div style="font-size:3rem">🎉</div>
+    <h3>¡Lección completada!</h3>
+    <div style="font-size:2rem;margin:12px 0" id="compStars"></div>
+    <p id="compMsg">¡Conoces las 7 notas del pentagrama!</p>
+    <div class="nav-buttons">
+      <a href="index.html" class="btn btn--ghost">↩ Nivel 1</a>
+      <a href="leccion-5.html" class="btn btn--primary btn--lg">Siguiente →</a>
+    </div>
+  </div>
+</div>
+
+<script src="../js/course.js"></script>
+<script src="../js/staff.js"></script>
+<script>
+const SCALE = ['do4','re4','mi4','fa4','sol4','la4','si4','do5'];
+
+// ── Scale display ──────────────────────────────────────────────────
+function refreshScaleStaff(active=null) {
+  document.getElementById('scaleStaff').innerHTML =
+    renderStaff({ notes:SCALE, active, showLabels:true, width:480 });
+}
+refreshScaleStaff();
+
+function playScale(id) {
+  playNoteId(id, 0.5);
+  document.querySelectorAll('.scale-chip').forEach(c => c.classList.remove('active'));
+  // Find chip index
+  const idx = SCALE.indexOf(id);
+  const chips = document.querySelectorAll('.scale-chip');
+  if (chips[idx]) chips[idx].classList.add('active');
+  refreshScaleStaff(id);
+}
+
+function playFullScale() {
+  SCALE.forEach((id, i) => {
+    setTimeout(() => {
+      playNoteId(id, 0.4);
+      refreshScaleStaff(id);
+    }, i * 380);
+  });
+}
+
+// ── Piano + staff ──────────────────────────────────────────────────
+document.getElementById('pianoWrap').innerHTML = renderPiano({ range:'full', onKey:'onPianoKey' });
+refreshConnectedStaff();
+
+function refreshConnectedStaff(active=null) {
+  document.getElementById('connectedStaff').innerHTML =
+    renderStaff({ notes:SCALE, active, showLabels:true, width:480 });
+}
+refreshConnectedStaff();
+
+function onPianoKey(id) {
+  playNoteId(id, 0.6);
+  highlightPianoKey(id);
+  refreshConnectedStaff(id);
+  const nd = NOTES[id];
+  document.getElementById('noteDisplay').textContent = nd ? nd.label : '';
+}
+
+// ── Exercise: all 7 notes ─────────────────────────────────────────
+// Use do4–si4 (7 distinct notes, not do5 which duplicates do4 label)
+const EX_POOL = ['do4','re4','mi4','fa4','sol4','la4','si4'];
+const OPT_LABELS = ['Do','Re','Mi','Fa','Sol','La','Si'];
+let rounds = [...EX_POOL].sort(()=>Math.random()-.5);
+let rIdx=0, score=0, rDone=false;
+
+function renderRound() {
+  rDone=false;
+  const id = rounds[rIdx];
+  document.getElementById('exStaff').innerHTML =
+    renderStaff({ notes:[id], showLabels:false, solo:true, width:480 });
+  document.getElementById('exOptions').innerHTML = OPT_LABELS.map((lbl,i) =>
+    `<button class="opt-btn" onclick="checkEx('${EX_POOL[i]}')">${lbl}</button>`
+  ).join('');
+  document.getElementById('exFb').className='exercise-feedback';
+  document.getElementById('exScore').textContent=`Pregunta ${rIdx+1} de 7 · Aciertos: ${score}`;
+}
+function checkEx(chosen) {
+  if (rDone) return;
+  rDone=true;
+  const correct=rounds[rIdx];
+  const ok=chosen===correct;
+  if (ok) score++;
+  document.querySelectorAll('#exOptions .opt-btn').forEach((b,i) => {
+    if (EX_POOL[i]===correct)       b.classList.add('correct');
+    if (EX_POOL[i]===chosen && !ok) b.classList.add('wrong');
+    b.disabled=true;
+  });
+  const fb=document.getElementById('exFb');
+  fb.textContent = ok
+    ? `✅ ¡Correcto! Es ${NOTES[correct].label}.`
+    : `❌ Era ${NOTES[correct].label}. Recuerda la posición de las notas.`;
+  fb.className='exercise-feedback show '+(ok?'ok':'err');
+  ok ? AudioEngine.tone(880,.2,'sine',.3) : AudioEngine.error();
+  document.getElementById('exStaff').innerHTML =
+    renderStaff({ notes:[correct], active:correct, showLabels:true, solo:true, width:480 });
+  rIdx++;
+  if (rIdx<7) setTimeout(renderRound, 1800);
+  else setTimeout(showComp, 1200);
+}
+function showComp() {
+  const stars=score>=7?3:score>=5?2:1;
+  Progress.save('n1-l4', stars);
+  document.getElementById('compStars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  document.getElementById('compMsg').textContent=stars===3
+    ? '¡Perfecto! Identificas las 7 notas sin equivocarte.'
+    : stars===2 ? '¡Muy bien! Casi todas las notas dominadas.'
+    : '¡Ya conoces la escala! Repasa las notas que te cuesten más.';
+  document.getElementById('completionBox').classList.add('show');
+  AudioEngine.success();
+}
+renderRound();
+</script>
+</body>
+</html>

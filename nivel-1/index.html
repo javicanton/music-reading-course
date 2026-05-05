@@ -3,34 +3,113 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nivel 1 — Próximamente | MusicaLee</title>
+  <title>Nivel 1 — El Pentagrama y las Notas | MusicaLee</title>
   <link rel="stylesheet" href="../css/main.css">
   <style>
-    body { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; text-align: center; padding: 24px; }
-    .soon-card { max-width: 500px; background: var(--bg-card); border: 1px solid var(--border-bright); border-radius: var(--radius-lg); padding: 56px 40px; }
-    .soon-emoji { font-size: 4rem; display: block; margin-bottom: 20px; animation: bounce 2s ease infinite; }
-    .soon-card h1 { font-size: 1.8rem; margin-bottom: 10px; }
-    .soon-card p  { margin-bottom: 28px; }
-    .coming-list  { text-align: left; background: var(--bg-card-2); border-radius: var(--radius-sm); padding: 20px 24px; margin: 0 0 28px; }
-    .coming-list li { font-size: 0.9rem; color: var(--text-muted); padding: 6px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
-    .coming-list li:last-child { border-bottom: none; }
+    .level-header { background: linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%); padding: 80px 24px 60px; text-align: center; position: relative; overflow: hidden; }
+    .level-header::before { content:''; position:absolute; inset:0; background:radial-gradient(circle at 60% 40%, rgba(255,255,255,0.12), transparent 65%); }
+    .back-link { position:absolute; top:20px; left:24px; display:flex; align-items:center; gap:6px; font-size:0.9rem; font-weight:700; color:rgba(255,255,255,0.8); text-decoration:none; transition:var(--transition); }
+    .back-link:hover { color:#fff; transform:translateX(-3px); }
+    .level-emoji { font-size:4rem; display:block; margin-bottom:12px; }
+    .level-header h1 { color:#fff; margin-bottom:10px; }
+    .level-header p  { color:rgba(255,255,255,0.85); max-width:500px; margin:0 auto; font-size:1.1rem; }
+    .level-stats { display:flex; justify-content:center; gap:32px; background:rgba(0,0,0,0.25); padding:16px 24px; flex-wrap:wrap; }
+    .level-stat { text-align:center; color:#fff; }
+    .level-stat strong { display:block; font-size:1.4rem; font-weight:900; }
+    .level-stat span   { font-size:0.78rem; opacity:0.7; text-transform:uppercase; letter-spacing:0.06em; }
+    .level-progress-bar { height:5px; background:rgba(255,255,255,0.2); width:100%; }
+    .level-progress-fill { height:100%; background:#fff; transition:width 0.6s ease; }
+    main { max-width:760px; margin:0 auto; padding:48px 24px 80px; }
+    .section-title { font-size:0.8rem; text-transform:uppercase; letter-spacing:0.1em; color:#60A5FA; font-weight:700; margin-bottom:20px; }
+    .lessons-list { display:flex; flex-direction:column; gap:16px; margin-bottom:48px; }
+    .lesson-card { display:flex; align-items:center; gap:20px; padding:20px 24px; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); text-decoration:none; color:inherit; transition:var(--transition); position:relative; }
+    .lesson-card:hover:not(.lesson-card--locked) { border-color:#3B82F6; transform:translateX(4px); box-shadow:-4px 0 0 #3B82F6, var(--shadow-sm); }
+    .lesson-card--done   { border-color:rgba(16,185,129,0.3); }
+    .lesson-card--active { border-color:rgba(59,130,246,0.5); background:rgba(59,130,246,0.07); }
+    .lesson-card--locked { opacity:0.5; cursor:not-allowed; }
+    .lesson-num { width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.2rem; font-weight:900; flex-shrink:0; }
+    .lesson-num--pending { background:var(--bg-card-2); color:var(--text-muted); font-size:0.9rem; }
+    .lesson-num--done    { background:rgba(16,185,129,0.15); color:var(--success); }
+    .lesson-num--active  { background:rgba(59,130,246,0.2); color:#60A5FA; animation:glow 2s ease infinite; }
+    .lesson-info  { flex:1; min-width:0; }
+    .lesson-title { font-weight:800; font-size:1rem; margin-bottom:3px; }
+    .lesson-meta  { font-size:0.83rem; color:var(--text-dimmed); display:flex; gap:12px; }
+    .lesson-status { font-size:1.4rem; flex-shrink:0; }
+    .lesson-stars  { display:flex; gap:2px; font-size:0.9rem; }
+    .lesson-connector { width:2px; height:16px; background:var(--border); margin:0 0 0 43px; border-radius:2px; }
+    .lesson-connector--done { background:linear-gradient(to bottom, var(--success), var(--border)); }
+    .tip-box { background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.25); border-radius:var(--radius); padding:24px; margin-top:16px; }
+    .tip-box h4 { margin-bottom:8px; color:#60A5FA; }
+    .tip-box ul { padding-left:20px; }
+    .tip-box li { font-size:0.9rem; color:var(--text-muted); margin-bottom:6px; }
   </style>
 </head>
 <body>
-  <div class="soon-card">
-    <span class="soon-emoji">🎼</span>
-    <h1>Nivel 1 — <span class="text-gradient">Próximamente</span></h1>
-    <p>El pentagrama, la clave de Sol y las siete notas están en camino. ¡Termina el Nivel 0 mientras tanto!</p>
-    <ul class="coming-list">
-      <li>📖 Las cinco líneas del pentagrama</li>
-      <li>🎵 La Clave de Sol</li>
-      <li>🎹 Do, Re, Mi, Fa, Sol, La, Si</li>
-      <li>🎶 Tu primera melodía</li>
-    </ul>
-    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-      <a href="../nivel-0/index.html" class="btn btn--primary">← Volver al Nivel 0</a>
-      <a href="../index.html" class="btn btn--ghost">Ir al inicio</a>
-    </div>
+  <header class="level-header">
+    <a href="../index.html" class="back-link">← Volver al inicio</a>
+    <span class="level-emoji">🎼</span>
+    <h1>El Pentagrama y las Notas</h1>
+    <p>Aprende a leer el pentagrama, la clave de Sol y las siete notas musicales. Tu primera partitura real.</p>
+  </header>
+  <div class="level-progress-bar">
+    <div class="level-progress-fill" id="levelProgressFill" style="width:0%"></div>
   </div>
+  <div class="level-stats">
+    <div class="level-stat"><strong>6</strong><span>Lecciones</span></div>
+    <div class="level-stat"><strong id="completedCount">0</strong><span>Completadas</span></div>
+    <div class="level-stat"><strong>≈72 min</strong><span>Duración</span></div>
+    <div class="level-stat"><strong id="levelStars">0 ⭐</strong><span>Estrellas</span></div>
+  </div>
+  <main>
+    <p class="section-title">Lecciones del nivel</p>
+    <div class="lessons-list" id="lessonsList"></div>
+    <div class="tip-box">
+      <h4>💡 Lo que aprenderás en este nivel</h4>
+      <ul>
+        <li>El pentagrama: 5 líneas y 4 espacios donde vive la música.</li>
+        <li>La clave de Sol: el símbolo que da nombre a todas las notas.</li>
+        <li>Las 7 notas: Do, Re, Mi, Fa, Sol, La, Si.</li>
+        <li>Leer tu primera melodía real: la Oda a la Alegría.</li>
+      </ul>
+    </div>
+  </main>
+  <script src="../js/course.js"></script>
+  <script>
+    const LEVEL_ID = 'nivel-1';
+    const level    = COURSE_DATA.levels.find(l => l.id === LEVEL_ID);
+    const prog     = Progress.getLevelProgress(LEVEL_ID);
+    const allProg  = Progress.getAll();
+    document.getElementById('levelProgressFill').style.width = prog.percent + '%';
+    document.getElementById('completedCount').textContent    = prog.completed;
+    const totalStars = level.lessons.reduce((s,l) => s + (allProg[l.id]?.stars||0), 0);
+    document.getElementById('levelStars').textContent = totalStars + ' ⭐';
+    const list = document.getElementById('lessonsList');
+    let html = '';
+    level.lessons.forEach((lesson, idx) => {
+      const p = allProg[lesson.id] || { completed:false, stars:0 };
+      const prevDone = idx === 0 || allProg[level.lessons[idx-1].id]?.completed;
+      const isDone   = p.completed;
+      const isActive = !isDone && prevDone;
+      const isLocked = !isDone && !prevDone;
+      if (idx > 0) html += `<div class="lesson-connector ${allProg[level.lessons[idx-1].id]?.completed ? 'lesson-connector--done' : ''}"></div>`;
+      let numClass = 'lesson-num--pending', numContent = (idx+1).toString();
+      if (isDone)        { numClass = 'lesson-num--done';   numContent = '✓'; }
+      else if (isActive) { numClass = 'lesson-num--active'; }
+      let statusIcon = '';
+      if (isDone)        statusIcon = '<span class="lesson-status">✅</span>';
+      else if (isActive) statusIcon = '<span class="lesson-status">▶️</span>';
+      else               statusIcon = '<span class="lesson-status">🔒</span>';
+      const stars = isDone ? `<div class="lesson-stars">${starsHTML(p.stars)}</div>` : '';
+      html += `<a href="${lesson.url}" class="lesson-card ${isDone?'lesson-card--done':''} ${isActive?'lesson-card--active':''} ${isLocked?'lesson-card--locked':''}"
+        ${isLocked?'onclick="return false" aria-disabled="true"':''}>
+        <div class="lesson-num ${numClass}">${numContent}</div>
+        <div class="lesson-info">
+          <div class="lesson-title">${lesson.title}</div>
+          <div class="lesson-meta"><span>⏱ ${lesson.duration}</span>${isDone?'<span style="color:var(--success)">Completada</span>':''}</div>
+          ${stars}
+        </div>${statusIcon}</a>`;
+    });
+    list.innerHTML = html;
+  </script>
 </body>
 </html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nivel 2 — El Ritmo | MusicaLee</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .coming-hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px;background:radial-gradient(ellipse at 50% 40%, rgba(59,130,246,.08) 0%, transparent 70%);}
+    .level-badge{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#60A5FA;margin-bottom:16px;}
+    .coming-icon{font-size:5rem;margin-bottom:20px;animation:bounce 2s ease infinite;}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+    .coming-title{font-size:2.2rem;font-weight:900;margin-bottom:12px;}
+    .coming-sub{font-size:1rem;color:var(--text-muted);max-width:480px;margin:0 auto 32px;}
+    .lesson-preview{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;max-width:480px;width:100%;text-align:left;margin-bottom:24px;}
+    .lesson-preview h4{font-size:.85rem;font-weight:700;color:#60A5FA;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px;}
+    .preview-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+    .preview-item:last-child{border-bottom:none;}
+    .preview-lock{font-size:1.1rem;}
+    .preview-text{font-size:.92rem;color:var(--text-muted);}
+    .back-link{font-size:.9rem;color:var(--text-muted);text-decoration:none;display:flex;align-items:center;gap:6px;margin-top:8px;transition:var(--transition);}
+    .back-link:hover{color:#60A5FA;}
+    .prereq{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);border-radius:var(--radius-sm);padding:12px 18px;font-size:.88rem;max-width:480px;width:100%;margin-bottom:20px;color:var(--text-muted);}
+    .prereq strong{color:#60A5FA;}
+  </style>
+</head>
+<body>
+<div class="coming-hero">
+  <div class="level-badge">Nivel 2</div>
+  <div class="coming-icon">🥁</div>
+  <h1 class="coming-title">El Ritmo</h1>
+  <p class="coming-sub">Aprende a leer las figuras musicales: redonda, blanca, negra y corchea. Transforma las notas en música con ritmo y compás.</p>
+
+  <div class="prereq">
+    <strong>Requisito previo:</strong> Completa el Nivel 1 (Lectura de notas) antes de comenzar este nivel.
+  </div>
+
+  <div class="lesson-preview">
+    <h4>📋 Lecciones previstas</h4>
+    <div class="preview-item"><span class="preview-lock">🔒</span><span class="preview-text">Lección 1 — Las figuras musicales</span></div>
+    <div class="preview-item"><span class="preview-lock">🔒</span><span class="preview-text">Lección 2 — El compás de 4/4</span></div>
+    <div class="preview-item"><span class="preview-lock">🔒</span><span class="preview-text">Lección 3 — Negras y corcheas</span></div>
+    <div class="preview-item"><span class="preview-lock">🔒</span><span class="preview-text">Lección 4 — Los silencios</span></div>
+    <div class="preview-item"><span class="preview-lock">🔒</span><span class="preview-text">Lección 5 — El compás de 3/4</span></div>
+    <div class="preview-item"><span class="preview-lock">🔒</span><span class="preview-text">Lección 6 — Ritmos combinados</span></div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Volver al inicio</a>
+</div>
+<script src="../js/course.js"></script>
+</body>
+</html>

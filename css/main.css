@@ -199,6 +199,71 @@ p  { color: var(--text-muted); font-size: 1rem; }
 .text-center { text-align: center; }
 .w-full { width: 100%; }
 
+/* ── Piano keyboard ──────────────────────────────────────────── */
+.piano-wrap {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  display: block;
+}
+.piano-keys {
+  display: flex;
+  gap: 3px;
+  height: 120px;
+  width: 100%;
+}
+.white-key {
+  flex: 1;
+  background: linear-gradient(to bottom, #f0f0f0, #ffffff);
+  border: 1px solid #bbb;
+  border-radius: 0 0 7px 7px;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 8px;
+  color: #333;
+  font-family: var(--font);
+  font-size: 0.68rem;
+  font-weight: 800;
+  transition: background 0.1s, transform 0.08s;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.35);
+}
+.white-key:hover   { background: #e5d5ff; }
+.white-key:active  { background: #c4b5fd; transform: translateY(2px); box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+.white-key--active  { background: #A78BFA !important; color: #fff !important; box-shadow: 0 4px 16px rgba(139,92,246,0.5) !important; }
+.white-key--correct { background: #34D399 !important; color: #fff !important; }
+.white-key--wrong   { background: #F87171 !important; color: #fff !important; }
+
+.black-key {
+  position: absolute;
+  top: 0;
+  width: 62%;
+  max-width: 28px;
+  height: 66%;
+  background: linear-gradient(to bottom, #2a2a2a, #555);
+  border-radius: 0 0 5px 5px;
+  border: 1px solid #111;
+  pointer-events: none;
+  z-index: 2;
+  transform: translateX(-50%);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+}
+
+/* ── Staff container ─────────────────────────────────────────── */
+.staff-container {
+  background: rgba(0,0,0,0.25);
+  border-radius: var(--radius);
+  padding: 12px 8px;
+  margin: 16px 0;
+  overflow: visible;
+}
+
 /* ── Fondo animado (notas flotantes) ──────────────────────── */
 .bg-notes {
   position: fixed;

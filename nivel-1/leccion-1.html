@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lección 1 — Las cinco líneas | MusicaLee</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .lesson-header { position:sticky;top:0;z-index:100;background:rgba(10,10,24,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:16px; }
+    .back-btn { font-size:.88rem;font-weight:700;color:var(--text-muted);text-decoration:none;display:flex;align-items:center;gap:5px;transition:var(--transition);white-space:nowrap; }
+    .back-btn:hover { color:#60A5FA; }
+    .lesson-header-info { flex:1;min-width:0; }
+    .lesson-label { font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#60A5FA;margin-bottom:2px; }
+    .lesson-header-title { font-size:1rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+    .progress-dots { display:flex;gap:6px;flex-shrink:0; }
+    .dot { width:8px;height:8px;border-radius:50%;background:var(--border-bright);transition:var(--transition); }
+    .dot--done { background:var(--success); }
+    .dot--active { background:#3B82F6;transform:scale(1.3); }
+    .lesson-page { max-width:740px;margin:0 auto;padding:40px 24px 100px; }
+    .theory-card { background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:28px 32px;margin-bottom:20px;animation:fadeInUp .4s ease both; }
+    .theory-card:nth-child(2){animation-delay:.1s} .theory-card:nth-child(3){animation-delay:.2s}
+    .theory-card h3 { margin-bottom:12px; }
+    .theory-card p  { font-size:.95rem; }
+    .highlight { display:inline-block;background:rgba(59,130,246,.2);border:1px solid rgba(59,130,246,.35);color:#60A5FA;padding:2px 10px;border-radius:6px;font-weight:700; }
+
+    /* ── Staff interactive ── */
+    .staff-wrap { background:rgba(0,0,0,.25);border-radius:var(--radius);padding:20px 12px;margin:20px 0;overflow:visible; }
+
+    .zone-line:hover { fill:rgba(139,92,246,.15) !important; }
+    .zone-space:hover { fill:rgba(59,130,246,.12) !important; }
+    .zone-line.selected  { fill:rgba(139,92,246,.3) !important; }
+    .zone-space.selected { fill:rgba(59,130,246,.25) !important; }
+
+    /* ── Info panel that appears on click ── */
+    .info-panel {
+      background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.35);
+      border-radius:var(--radius-sm);padding:16px 20px;margin-top:8px;
+      display:none;animation:fadeInUp .25s ease;
+    }
+    .info-panel.show { display:block; }
+    .info-panel strong { color:#60A5FA; font-size:1rem; }
+    .info-panel p { font-size:.88rem;margin-top:4px; }
+
+    /* ── Line/space label grid ── */
+    .label-grid { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0; }
+    .label-item { background:var(--bg-card-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;display:flex;align-items:center;gap:12px; }
+    .label-badge { width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.9rem;flex-shrink:0; }
+    .badge-line  { background:rgba(139,92,246,.2);color:var(--primary-light); }
+    .badge-space { background:rgba(59,130,246,.2);color:#60A5FA; }
+    .label-info strong { font-size:.88rem;display:block; }
+    .label-info span   { font-size:.78rem;color:var(--text-muted); }
+
+    /* ── Exercise ── */
+    .exercise-section { background:var(--bg-card);border:1px solid rgba(59,130,246,.3);border-radius:var(--radius-lg);padding:32px;margin-top:36px; }
+    .exercise-title { font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:#60A5FA;font-weight:700;margin-bottom:8px; }
+    .exercise-question { font-size:1.2rem;font-weight:800;margin-bottom:6px; }
+    .exercise-hint     { font-size:.9rem;color:var(--text-muted);margin-bottom:20px; }
+    .options-row { display:flex;gap:10px;flex-wrap:wrap;margin:12px 0; }
+    .opt-btn { flex:1;min-width:70px;padding:14px 10px;border-radius:var(--radius-sm);border:2px solid var(--border-bright);background:var(--bg-card-2);color:var(--text);font-family:var(--font);font-size:1rem;font-weight:800;cursor:pointer;transition:var(--transition); }
+    .opt-btn:hover   { border-color:#3B82F6;background:rgba(59,130,246,.12); }
+    .opt-btn.correct { background:rgba(16,185,129,.2);border-color:var(--success);color:var(--success); }
+    .opt-btn.wrong   { background:rgba(239,68,68,.15);border-color:var(--danger);color:var(--danger); }
+    .exercise-feedback { margin-top:14px;padding:14px 18px;border-radius:var(--radius-sm);font-weight:700;font-size:.95rem;display:none; }
+    .exercise-feedback.show { display:block;animation:fadeInUp .3s ease; }
+    .exercise-feedback.ok  { background:rgba(16,185,129,.15);color:var(--success);border:1px solid rgba(16,185,129,.3); }
+    .exercise-feedback.err { background:rgba(239,68,68,.12);color:var(--danger);border:1px solid rgba(239,68,68,.25); }
+    .exercise-score { text-align:center;margin-top:14px;font-size:.9rem;color:var(--text-dimmed); }
+    .completion-box { margin-top:32px;background:linear-gradient(135deg,rgba(16,185,129,.1),rgba(6,214,160,.05));border:1px solid rgba(16,185,129,.35);border-radius:var(--radius-lg);padding:36px;text-align:center;display:none; }
+    .completion-box.show { display:block;animation:fadeInUp .5s ease; }
+    .nav-buttons { display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px; }
+  </style>
+</head>
+<body>
+<header class="lesson-header">
+  <a href="index.html" class="back-btn">← Nivel 1</a>
+  <div class="lesson-header-info">
+    <div class="lesson-label">Nivel 1 · Lección 1 de 6</div>
+    <div class="lesson-header-title">Las cinco líneas</div>
+  </div>
+  <div class="progress-dots">
+    <div class="dot dot--active"></div>
+    <div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+</header>
+
+<div class="lesson-page">
+
+  <div class="theory-card">
+    <h3>🎼 El pentagrama: la "hoja de la música"</h3>
+    <p>La música se escribe sobre un <span class="highlight">pentagrama</span>: un conjunto de <strong>5 líneas horizontales</strong> paralelas. Entre esas líneas hay <strong>4 espacios</strong>. Las notas se colocan sobre las líneas o dentro de los espacios.</p>
+    <div class="staff-wrap">
+      <div id="staffInteractive"></div>
+    </div>
+    <p style="font-size:.85rem;color:var(--text-dimmed);text-align:center">👆 Toca las líneas y los espacios para explorarlos</p>
+    <div class="info-panel" id="infoPanel">
+      <strong id="infoPanelTitle">—</strong>
+      <p id="infoPanelText">—</p>
+    </div>
+  </div>
+
+  <div class="theory-card">
+    <h3>🔢 Las líneas se cuentan de abajo a arriba</h3>
+    <p>Siempre empezamos a contar desde la línea más baja (línea 1) hasta la más alta (línea 5). Los espacios también se cuentan de abajo a arriba.</p>
+    <div class="label-grid">
+      <div class="label-item"><div class="label-badge badge-line">L5</div><div class="label-info"><strong>Línea 5</strong><span>La más alta</span></div></div>
+      <div class="label-item"><div class="label-badge badge-space">E4</div><div class="label-info"><strong>Espacio 4</strong><span>El más alto</span></div></div>
+      <div class="label-item"><div class="label-badge badge-line">L3</div><div class="label-info"><strong>Línea 3</strong><span>La del medio</span></div></div>
+      <div class="label-item"><div class="label-badge badge-space">E1</div><div class="label-info"><strong>Espacio 1</strong><span>El más bajo</span></div></div>
+      <div class="label-item"><div class="label-badge badge-line">L1</div><div class="label-info"><strong>Línea 1</strong><span>La más baja</span></div></div>
+    </div>
+  </div>
+
+  <div class="theory-card">
+    <h3>🎵 ¿Por qué importa saber contar las líneas?</h3>
+    <p>Cada línea y cada espacio corresponde a una <span class="highlight">nota diferente</span>. Para saber qué nota es, primero hay que saber si está en una línea o en un espacio, y cuál. En la siguiente lección aprenderás a qué nota corresponde cada posición.</p>
+  </div>
+
+  <!-- Ejercicio -->
+  <div class="exercise-section">
+    <div class="exercise-title">✏️ Ejercicio</div>
+    <div class="exercise-question" id="exQuestion">¿En qué línea está la marca?</div>
+    <div class="exercise-hint">Observa la marca 🔴 en el pentagrama y elige la respuesta correcta.</div>
+    <div class="staff-wrap" id="exStaffWrap"></div>
+    <div class="options-row" id="optionsRow"></div>
+    <div class="exercise-feedback" id="exFeedback"></div>
+    <div class="exercise-score" id="exScore">Pregunta 1 de 5</div>
+  </div>
+
+  <div class="completion-box" id="completionBox">
+    <div style="font-size:3rem">🎉</div>
+    <h3>¡Lección completada!</h3>
+    <div style="font-size:2rem;margin:12px 0" id="compStars"></div>
+    <p id="compMsg">Ya conoces el pentagrama y sabes contar sus líneas y espacios.</p>
+    <div class="nav-buttons">
+      <a href="index.html" class="btn btn--ghost">↩ Nivel 1</a>
+      <a href="leccion-2.html" class="btn btn--primary btn--lg">Siguiente →</a>
+    </div>
+  </div>
+</div>
+
+<script src="../js/course.js"></script>
+<script src="../js/staff.js"></script>
+<script>
+// ── Interactive staff for exploration ──────────────────────────────
+document.getElementById('staffInteractive').innerHTML =
+  renderInteractiveStaff({ width:480, onLineClick:'clickLine', onSpaceClick:'clickSpace' });
+
+const lineNames  = ['','Línea 1 (la más baja)','Línea 2','Línea 3 (la del medio)','Línea 4','Línea 5 (la más alta)'];
+const spaceNames = ['','Espacio 1 (el más bajo)','Espacio 2','Espacio 3','Espacio 4 (el más alto)'];
+const lineNotes  = ['','Mi4 — (lo aprenderás pronto)','Sol4 — (lo aprenderás pronto)','Si4 — (lo aprenderás pronto)','Re5 — (lo aprenderás pronto)','Fa5 — (lo aprenderás pronto)'];
+const spaceNotes = ['','Fa4 — espacio 1','La4 — espacio 2','Do5 — espacio 3','Mi5 — espacio 4'];
+
+function showPanel(title, text) {
+  document.getElementById('infoPanelTitle').textContent = title;
+  document.getElementById('infoPanelText').textContent  = text;
+  document.getElementById('infoPanel').classList.add('show');
+}
+function clickLine(n) {
+  // Highlight the selected zone
+  document.querySelectorAll('.zone-line,.zone-space').forEach(z => z.classList.remove('selected'));
+  const z = document.getElementById('zone-linea-' + n);
+  if (z) z.classList.add('selected');
+  // Label
+  const lbl = document.getElementById('lbl-line-' + n);
+  document.querySelectorAll('[id^="lbl-"]').forEach(e => e.setAttribute('fill','transparent'));
+  if (lbl) lbl.setAttribute('fill','#A78BFA');
+  showPanel(lineNames[n] || `Línea ${n}`, `Nota: ${lineNotes[n] || 'por aprender'}`);
+  AudioEngine.tone(330 + n*30, 0.2, 'sine', 0.3);
+}
+function clickSpace(n) {
+  document.querySelectorAll('.zone-line,.zone-space').forEach(z => z.classList.remove('selected'));
+  const z = document.getElementById('zone-space-' + n);
+  if (z) z.classList.add('selected');
+  document.querySelectorAll('[id^="lbl-"]').forEach(e => e.setAttribute('fill','transparent'));
+  const lbl = document.getElementById('lbl-space-' + n);
+  if (lbl) lbl.setAttribute('fill','#60A5FA');
+  showPanel(spaceNames[n] || `Espacio ${n}`, `Nota: ${spaceNotes[n] || 'por aprender'}`);
+  AudioEngine.tone(350 + n*25, 0.2, 'sine', 0.3);
+}
+
+// ── Exercise: identify line or space number ────────────────────────
+const ROUNDS = [
+  { type:'line',  num:1, q:'¿En qué LÍNEA está la nota marcada?' },
+  { type:'space', num:3, q:'¿En qué ESPACIO está la nota marcada?' },
+  { type:'line',  num:5, q:'¿En qué LÍNEA está la nota marcada?' },
+  { type:'space', num:2, q:'¿En qué ESPACIO está la nota marcada?' },
+  { type:'line',  num:3, q:'¿En qué LÍNEA está la nota marcada?' },
+];
+
+// Map round type to step
+function typeNumToStep(type, num) {
+  if (type==='line')  return (num-1)*2;     // lines: 0,2,4,6,8
+  if (type==='space') return (num-1)*2 + 1; // spaces: 1,3,5,7
+}
+
+let rIdx = 0, score = 0, rDone = false;
+
+function renderExRound() {
+  const r    = ROUNDS[rIdx];
+  const step = typeNumToStep(r.type, r.num);
+  const noteId = Object.keys(NOTES).find(k => NOTES[k].step === step) || 'mi4';
+  document.getElementById('exQuestion').textContent = r.q;
+  document.getElementById('exStaffWrap').innerHTML  =
+    renderStaff({ notes:[noteId], active:noteId, showLabels:false, solo:true, width:480 });
+  // Options: 1-5 for lines, 1-4 for spaces
+  const max  = r.type === 'line' ? 5 : 4;
+  const opts = Array.from({length:max}, (_,i) => i+1);
+  document.getElementById('optionsRow').innerHTML = opts.map(n =>
+    `<button class="opt-btn" onclick="checkEx(${n})">${n}</button>`
+  ).join('');
+  document.getElementById('exFeedback').className = 'exercise-feedback';
+  document.getElementById('exScore').textContent  = `Pregunta ${rIdx+1} de ${ROUNDS.length} · Aciertos: ${score}`;
+  rDone = false;
+}
+
+function checkEx(chosen) {
+  if (rDone) return;
+  rDone = true;
+  const r = ROUNDS[rIdx];
+  const ok = chosen === r.num;
+  if (ok) { score++; AudioEngine.tone(880,.2,'sine',.3); }
+  else      AudioEngine.error();
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    const n = parseInt(b.textContent);
+    if (n === r.num)  b.classList.add('correct');
+    if (n === chosen && !ok) b.classList.add('wrong');
+    b.disabled = true;
+  });
+  const fb = document.getElementById('exFeedback');
+  fb.textContent = ok
+    ? `✅ ¡Correcto! Era el ${r.type==='line'?'línea':'espacio'} ${r.num}.`
+    : `❌ Era el ${r.type==='line'?'línea':'espacio'} ${r.num}. Recuerda: contamos de abajo a arriba.`;
+  fb.className = 'exercise-feedback show ' + (ok ? 'ok':'err');
+  rIdx++;
+  document.getElementById('exScore').textContent = rIdx < ROUNDS.length
+    ? `Pregunta ${rIdx+1} de ${ROUNDS.length} · Aciertos: ${score}`
+    : `Resultado: ${score} de ${ROUNDS.length} correctas`;
+  if (rIdx < ROUNDS.length) setTimeout(() => { renderExRound(); }, 1600);
+  else setTimeout(showCompletion, 1200);
+}
+
+function showCompletion() {
+  const stars = score >= 5 ? 3 : score >= 3 ? 2 : 1;
+  Progress.save('n1-l1', stars);
+  document.getElementById('compStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3-stars);
+  document.getElementById('compMsg').textContent   = stars===3
+    ? '¡Perfecto! Conoces el pentagrama a la perfección.'
+    : stars===2 ? '¡Bien! Ya sabes orientarte en el pentagrama.'
+    : '¡Ya conoces el pentagrama! Repasa para mejorar.';
+  document.getElementById('completionBox').classList.add('show');
+  AudioEngine.success();
+}
+
+renderExRound();
+</script>
+</body>
+</html>
