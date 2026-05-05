@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lección 1 — ¿Qué es el sonido? | MusicaLee</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    /* ── Lesson shell ─────────────────────────────────────── */
+    .lesson-header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,24,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .back-btn {
+      font-size: 0.88rem; font-weight: 700;
+      color: var(--text-muted); text-decoration: none;
+      display: flex; align-items: center; gap: 5px;
+      transition: var(--transition); white-space: nowrap;
+    }
+    .back-btn:hover { color: var(--primary-light); }
+    .lesson-header-info { flex: 1; min-width: 0; }
+    .lesson-label {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--primary-light); margin-bottom: 2px;
+    }
+    .lesson-header-title {
+      font-size: 1rem; font-weight: 800;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .progress-dots { display: flex; gap: 6px; flex-shrink: 0; }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--border-bright); transition: var(--transition);
+    }
+    .dot--done   { background: var(--success); }
+    .dot--active { background: var(--primary); transform: scale(1.3); }
+
+    /* ── Page content ─────────────────────────────────────── */
+    .lesson-page { max-width: 740px; margin: 0 auto; padding: 40px 24px 100px; }
+
+    /* ── Theory cards ─────────────────────────────────────── */
+    .theory-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      margin-bottom: 20px;
+      animation: fadeInUp 0.4s ease both;
+    }
+    .theory-card:nth-child(2) { animation-delay: 0.1s; }
+    .theory-card:nth-child(3) { animation-delay: 0.2s; }
+    .theory-card h3 { margin-bottom: 12px; font-size: 1.1rem; }
+    .theory-card p  { font-size: 0.95rem; }
+
+    .highlight {
+      display: inline-block;
+      background: rgba(139,92,246,0.2);
+      border: 1px solid rgba(139,92,246,0.35);
+      color: var(--primary-light);
+      padding: 2px 10px; border-radius: 6px;
+      font-weight: 700;
+    }
+
+    /* ── Wave animation SVG ───────────────────────────────── */
+    .wave-container {
+      background: rgba(0,0,0,0.3);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin: 20px 0;
+      height: 120px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .wave-canvas { width: 100%; height: 80px; }
+
+    /* ── Sound concept grid ───────────────────────────────── */
+    .concept-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .concept-card {
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 2px solid transparent;
+      user-select: none;
+    }
+    .concept-card:hover { transform: translateY(-3px); }
+    .concept-card:active { transform: scale(0.96); }
+    .concept-card.playing { border-color: currentColor; animation: pulse 0.6s ease; }
+
+    .concept-grave  { background: rgba(59,130,246,0.12); color: #60A5FA; }
+    .concept-agudo  { background: rgba(239,68,68,0.12);  color: #FCA5A5; }
+    .concept-fuerte { background: rgba(245,158,11,0.12); color: #FCD34D; }
+    .concept-suave  { background: rgba(16,185,129,0.12); color: #6EE7B7; }
+
+    .concept-icon  { font-size: 2.8rem; display: block; margin-bottom: 8px; }
+    .concept-name  { font-size: 1.2rem; font-weight: 900; display: block; margin-bottom: 4px; }
+    .concept-desc  { font-size: 0.82rem; opacity: 0.8; }
+
+    /* ── Exercise section ─────────────────────────────────── */
+    .exercise-section {
+      background: var(--bg-card);
+      border: 1px solid rgba(139,92,246,0.3);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-top: 36px;
+    }
+    .exercise-title {
+      font-size: 0.75rem; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--primary-light);
+      font-weight: 700; margin-bottom: 8px;
+    }
+    .exercise-question { font-size: 1.2rem; font-weight: 800; margin-bottom: 6px; }
+    .exercise-hint     { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 24px; }
+
+    .exercise-play-btn {
+      display: flex; align-items: center; gap: 12px;
+      width: 100%;
+      padding: 18px 24px;
+      background: rgba(139,92,246,0.1);
+      border: 2px solid rgba(139,92,246,0.3);
+      border-radius: var(--radius);
+      cursor: pointer; color: var(--text);
+      font-family: var(--font); font-size: 1rem; font-weight: 700;
+      transition: var(--transition); margin-bottom: 16px;
+      text-align: left;
+    }
+    .exercise-play-btn:hover { background: rgba(139,92,246,0.2); border-color: var(--primary); }
+    .play-icon { font-size: 1.6rem; flex-shrink: 0; }
+
+    .answer-btns { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .answer-btn {
+      flex: 1; min-width: 120px;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-bright);
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font); font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; transition: var(--transition);
+    }
+    .answer-btn:hover { border-color: var(--primary); background: rgba(139,92,246,0.1); }
+    .answer-btn.correct { background: rgba(16,185,129,0.2); border-color: var(--success); color: var(--success); }
+    .answer-btn.wrong   { background: rgba(239,68,68,0.15); border-color: var(--danger);  color: var(--danger);  }
+
+    .exercise-feedback {
+      margin-top: 16px; padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700; font-size: 0.95rem;
+      display: none;
+    }
+    .exercise-feedback.show { display: block; animation: fadeInUp 0.3s ease; }
+    .exercise-feedback.ok  { background: rgba(16,185,129,0.15); color: var(--success); border: 1px solid rgba(16,185,129,0.3); }
+    .exercise-feedback.err { background: rgba(239,68,68,0.12);  color: var(--danger);  border: 1px solid rgba(239,68,68,0.25); }
+
+    .exercise-score {
+      text-align: center; margin-top: 20px;
+      font-size: 1rem; font-weight: 700; color: var(--text-muted);
+    }
+
+    /* ── Completion ───────────────────────────────────────── */
+    .completion-box {
+      margin-top: 32px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(6,214,160,0.05));
+      border: 1px solid rgba(16,185,129,0.35);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      text-align: center;
+      display: none;
+    }
+    .completion-box.show { display: block; animation: fadeInUp 0.5s ease; }
+    .completion-stars { font-size: 2rem; margin: 12px 0; }
+    .completion-box h3 { margin-bottom: 8px; }
+    .completion-box p  { margin-bottom: 20px; }
+
+    .nav-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+
+    /* ── Responsive ───────────────────────────────────────── */
+    @media (max-width: 480px) {
+      .concept-grid    { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .concept-card    { padding: 16px 12px; }
+      .concept-icon    { font-size: 2rem; }
+      .theory-card     { padding: 20px; }
+      .exercise-section{ padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header fijo -->
+  <header class="lesson-header">
+    <a href="index.html" class="back-btn">← Nivel 0</a>
+    <div class="lesson-header-info">
+      <div class="lesson-label">Nivel 0 · Lección 1 de 4</div>
+      <div class="lesson-header-title">¿Qué es el sonido?</div>
+    </div>
+    <div class="progress-dots">
+      <div class="dot dot--active" title="Lección 1"></div>
+      <div class="dot" title="Lección 2"></div>
+      <div class="dot" title="Lección 3"></div>
+      <div class="dot" title="Test final"></div>
+    </div>
+  </header>
+
+  <div class="lesson-page">
+
+    <!-- ── Bloque 1: Qué es el sonido ── -->
+    <div class="theory-card">
+      <h3>🌊 El sonido es vibración</h3>
+      <p>
+        Cuando algo vibra —una cuerda de guitarra, tus cuerdas vocales, una campana—
+        hace que el aire a su alrededor también vibre. Esas vibraciones llegan a tus oídos
+        y tu cerebro las interpreta como <span class="highlight">sonido</span>.
+      </p>
+      <div class="wave-container">
+        <canvas id="waveCanvas" class="wave-canvas"></canvas>
+      </div>
+      <p style="font-size:0.85rem; text-align:center; margin-top:4px">
+        👆 Pulsa los botones de abajo para ver cómo cambia la onda
+      </p>
+    </div>
+
+    <!-- ── Bloque 2: Grave vs Agudo ── -->
+    <div class="theory-card">
+      <h3>🎚️ Grave y agudo: la altura del sonido</h3>
+      <p>
+        No todos los sonidos son iguales. La <span class="highlight">altura</span> del sonido
+        describe si es grave (bajo, oscuro) o agudo (alto, brillante).
+        Un contrabajo suena grave; una flauta suena aguda.
+      </p>
+    </div>
+
+    <!-- ── Bloque 3: Fuerte vs Suave ── -->
+    <div class="theory-card">
+      <h3>🔊 Fuerte y suave: la intensidad</h3>
+      <p>
+        La <span class="highlight">intensidad</span> describe cuánta energía tiene el sonido:
+        si es fuerte (un trueno) o suave (un susurro).
+        En música usamos las palabras <em>forte</em> (fuerte) y <em>piano</em> (suave).
+      </p>
+    </div>
+
+    <!-- ── Explorador interactivo ── -->
+    <div class="theory-card">
+      <h3>🎛️ Explora los sonidos</h3>
+      <p style="margin-bottom:20px">Pulsa cada botón para escuchar y ver la onda del sonido:</p>
+
+      <div class="concept-grid">
+        <div class="concept-card concept-grave" onclick="playConcept('grave')" id="btn-grave" role="button" tabindex="0" aria-label="Escuchar sonido grave">
+          <span class="concept-icon">🎺</span>
+          <span class="concept-name">GRAVE</span>
+          <span class="concept-desc">Frecuencia baja · Oscuro</span>
+        </div>
+        <div class="concept-card concept-agudo" onclick="playConcept('agudo')" id="btn-agudo" role="button" tabindex="0" aria-label="Escuchar sonido agudo">
+          <span class="concept-icon">🎻</span>
+          <span class="concept-name">AGUDO</span>
+          <span class="concept-desc">Frecuencia alta · Brillante</span>
+        </div>
+        <div class="concept-card concept-fuerte" onclick="playConcept('fuerte')" id="btn-fuerte" role="button" tabindex="0" aria-label="Escuchar sonido fuerte">
+          <span class="concept-icon">📢</span>
+          <span class="concept-name">FUERTE</span>
+          <span class="concept-desc">Mucha energía · Intenso</span>
+        </div>
+        <div class="concept-card concept-suave" onclick="playConcept('suave')" id="btn-suave" role="button" tabindex="0" aria-label="Escuchar sonido suave">
+          <span class="concept-icon">🍃</span>
+          <span class="concept-name">SUAVE</span>
+          <span class="concept-desc">Poca energía · Delicado</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Ejercicio ── -->
+    <div class="exercise-section">
+      <div class="exercise-title">✏️ Ejercicio</div>
+      <div class="exercise-question">Escucha y clasifica</div>
+      <div class="exercise-hint">
+        Pulsa "Escuchar" y elige si el sonido es <strong>GRAVE</strong> o <strong>AGUDO</strong>.
+        ¡Tienes 4 rondas!
+      </div>
+
+      <button class="exercise-play-btn" id="playExerciseBtn" onclick="playExerciseSound()">
+        <span class="play-icon" id="playIcon">▶️</span>
+        <span id="playLabel">Escuchar sonido</span>
+      </button>
+
+      <div class="answer-btns" id="answerBtns">
+        <button class="answer-btn" onclick="checkAnswer('grave')" id="ans-grave">🎺 GRAVE</button>
+        <button class="answer-btn" onclick="checkAnswer('agudo')" id="ans-agudo">🎻 AGUDO</button>
+      </div>
+
+      <div class="exercise-feedback" id="exerciseFeedback"></div>
+      <div class="exercise-score" id="exerciseScore">Pregunta 1 de 4</div>
+    </div>
+
+    <!-- ── Completion ── -->
+    <div class="completion-box" id="completionBox">
+      <div style="font-size:3rem">🎉</div>
+      <h3>¡Lección completada!</h3>
+      <div class="completion-stars" id="completionStars">⭐⭐⭐</div>
+      <p id="completionMsg">¡Perfecto! Ya entiendes qué es el sonido, la diferencia entre grave y agudo, y entre fuerte y suave.</p>
+      <div class="nav-buttons">
+        <a href="index.html" class="btn btn--ghost">↩ Volver al nivel</a>
+        <a href="leccion-2.html" class="btn btn--primary btn--lg">Siguiente lección →</a>
+      </div>
+    </div>
+
+  </div><!-- /lesson-page -->
+
+  <script src="../js/course.js"></script>
+  <script>
+    // =========================================================
+    // WAVE CANVAS ANIMATION
+    // =========================================================
+    const canvas  = document.getElementById('waveCanvas');
+    const ctx2d   = canvas.getContext('2d');
+    let waveFreq  = 2;    // frecuencia visual de la onda
+    let waveAmp   = 28;   // amplitud visual
+    let wavePhase = 0;
+    let raf;
+
+    function resizeCanvas() {
+      canvas.width  = canvas.offsetWidth  * window.devicePixelRatio;
+      canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+      ctx2d.scale(window.devicePixelRatio, window.devicePixelRatio);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    function drawWave() {
+      const w = canvas.offsetWidth;
+      const h = canvas.offsetHeight;
+      ctx2d.clearRect(0, 0, w, h);
+
+      // Gradient line
+      const grad = ctx2d.createLinearGradient(0, 0, w, 0);
+      grad.addColorStop(0,   'rgba(139,92,246,0.3)');
+      grad.addColorStop(0.5, 'rgba(167,139,250,1)');
+      grad.addColorStop(1,   'rgba(6,214,160,0.3)');
+      ctx2d.strokeStyle = grad;
+      ctx2d.lineWidth   = 2.5;
+      ctx2d.lineCap     = 'round';
+      ctx2d.shadowBlur  = 12;
+      ctx2d.shadowColor = 'rgba(139,92,246,0.6)';
+
+      ctx2d.beginPath();
+      for (let x = 0; x <= w; x++) {
+        const y = h/2 + waveAmp * Math.sin((x / w) * Math.PI * 2 * waveFreq + wavePhase);
+        x === 0 ? ctx2d.moveTo(x, y) : ctx2d.lineTo(x, y);
+      }
+      ctx2d.stroke();
+
+      wavePhase += 0.05;
+      raf = requestAnimationFrame(drawWave);
+    }
+    drawWave();
+
+    // =========================================================
+    // SOUND CONCEPTS (Explorador)
+    // =========================================================
+    const concepts = {
+      grave:  { freq: 110,  dur: 1.2, type: 'sine',     vol: 0.5, wFreq: 1,  wAmp: 18 },
+      agudo:  { freq: 1320, dur: 0.8, type: 'sine',     vol: 0.4, wFreq: 8,  wAmp: 14 },
+      fuerte: { freq: 440,  dur: 0.9, type: 'triangle', vol: 0.9, wFreq: 3,  wAmp: 38 },
+      suave:  { freq: 440,  dur: 0.9, type: 'sine',     vol: 0.1, wFreq: 3,  wAmp: 8  }
+    };
+
+    function playConcept(name) {
+      const c = concepts[name];
+      AudioEngine.tone(c.freq, c.dur, c.type, c.vol);
+      waveFreq = c.wFreq;
+      waveAmp  = c.wAmp;
+
+      // Visual feedback on card
+      document.querySelectorAll('.concept-card').forEach(el => el.classList.remove('playing'));
+      document.getElementById('btn-' + name).classList.add('playing');
+      setTimeout(() => document.getElementById('btn-' + name).classList.remove('playing'), 700);
+    }
+
+    // Keyboard support for concept cards
+    document.querySelectorAll('.concept-card').forEach(el => {
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') el.click();
+      });
+    });
+
+    // =========================================================
+    // EXERCISE
+    // =========================================================
+    const exerciseRounds = [
+      { freq: 110,  correct: 'grave', label: 'Sonido 1' },
+      { freq: 1320, correct: 'agudo', label: 'Sonido 2' },
+      { freq: 220,  correct: 'grave', label: 'Sonido 3' },
+      { freq: 1760, correct: 'agudo', label: 'Sonido 4' }
+    ];
+
+    let currentRound = 0;
+    let score        = 0;
+    let played       = false;
+    let roundDone    = false;
+
+    function playExerciseSound() {
+      if (currentRound >= exerciseRounds.length) return;
+      const r = exerciseRounds[currentRound];
+      AudioEngine.tone(r.freq, 1.0, 'sine', 0.5);
+      waveFreq = r.freq > 500 ? 7 : 1.5;
+      waveAmp  = 28;
+      played   = true;
+      document.getElementById('playIcon').textContent  = '🔊';
+      document.getElementById('playLabel').textContent = r.label + ' — ¿Grave o agudo?';
+      setTimeout(() => {
+        document.getElementById('playIcon').textContent  = '▶️';
+        document.getElementById('playLabel').textContent = 'Escuchar de nuevo';
+      }, 1200);
+    }
+
+    function checkAnswer(choice) {
+      if (!played || roundDone) return;
+      roundDone = true;
+
+      const r       = exerciseRounds[currentRound];
+      const correct = choice === r.correct;
+      if (correct) score++;
+
+      // Visual feedback on buttons
+      const graveBtn = document.getElementById('ans-grave');
+      const agudoBtn = document.getElementById('ans-agudo');
+      if (correct) {
+        document.getElementById('ans-' + choice).classList.add('correct');
+        AudioEngine.tone(880, 0.2, 'sine', 0.3);
+      } else {
+        document.getElementById('ans-' + choice).classList.add('wrong');
+        document.getElementById('ans-' + r.correct).classList.add('correct');
+        AudioEngine.error();
+      }
+
+      // Feedback text
+      const fb = document.getElementById('exerciseFeedback');
+      fb.textContent = correct
+        ? `✅ ¡Correcto! Era ${r.correct === 'grave' ? 'un sonido GRAVE (frecuencia baja)' : 'un sonido AGUDO (frecuencia alta)'}.`
+        : `❌ Era ${r.correct === 'grave' ? 'GRAVE' : 'AGUDO'}. ¡Sigue practicando!`;
+      fb.className = 'exercise-feedback show ' + (correct ? 'ok' : 'err');
+
+      currentRound++;
+      document.getElementById('exerciseScore').textContent =
+        currentRound < exerciseRounds.length
+          ? `Pregunta ${currentRound + 1} de ${exerciseRounds.length} · Aciertos: ${score}`
+          : `Resultado: ${score} de ${exerciseRounds.length} correctas`;
+
+      if (currentRound < exerciseRounds.length) {
+        setTimeout(() => {
+          roundDone = false;
+          played    = false;
+          graveBtn.className = 'answer-btn';
+          agudoBtn.className = 'answer-btn';
+          fb.className = 'exercise-feedback';
+          document.getElementById('playLabel').textContent = 'Escuchar sonido';
+        }, 1800);
+      } else {
+        setTimeout(showCompletion, 1500);
+      }
+    }
+
+    // =========================================================
+    // COMPLETION
+    // =========================================================
+    function showCompletion() {
+      const stars = score >= 4 ? 3 : score >= 3 ? 2 : 1;
+      Progress.save('n0-l1', stars);
+
+      document.getElementById('completionStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      document.getElementById('completionMsg').textContent =
+        stars === 3 ? '¡Perfecto! Distingues perfectamente los tipos de sonido.'
+        : stars === 2 ? '¡Muy bien! Ya entiendes los conceptos básicos del sonido.'
+        : '¡Bien! Puedes repetir la lección para mejorar tu puntuación.';
+
+      document.getElementById('completionBox').classList.add('show');
+      AudioEngine.success();
+
+      // Update header dots
+      document.querySelectorAll('.dot')[0].className = 'dot dot--done';
+    }
+  </script>
+</body>
+</html>

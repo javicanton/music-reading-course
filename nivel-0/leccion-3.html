@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lección 3 — El ritmo está en todas partes | MusicaLee</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .lesson-header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,24,0.92); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px; display: flex; align-items: center; gap: 16px;
+    }
+    .back-btn { font-size: 0.88rem; font-weight: 700; color: var(--text-muted); text-decoration: none; display: flex; align-items: center; gap: 5px; transition: var(--transition); white-space: nowrap; }
+    .back-btn:hover { color: var(--primary-light); }
+    .lesson-header-info { flex: 1; min-width: 0; }
+    .lesson-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--primary-light); margin-bottom: 2px; }
+    .lesson-header-title { font-size: 1rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .progress-dots { display: flex; gap: 6px; flex-shrink: 0; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-bright); transition: var(--transition); }
+    .dot--done { background: var(--success); }
+    .dot--active { background: var(--primary); transform: scale(1.3); }
+
+    .lesson-page { max-width: 740px; margin: 0 auto; padding: 40px 24px 100px; }
+
+    .theory-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px 32px; margin-bottom: 20px; animation: fadeInUp 0.4s ease both; }
+    .theory-card:nth-child(2) { animation-delay: 0.1s; }
+    .theory-card h3 { margin-bottom: 12px; }
+    .theory-card p  { font-size: 0.95rem; }
+    .highlight { display: inline-block; background: rgba(139,92,246,0.2); border: 1px solid rgba(139,92,246,0.35); color: var(--primary-light); padding: 2px 10px; border-radius: 6px; font-weight: 700; }
+
+    /* ── Rhythm cards ─────────────────────────────────────── */
+    .rhythm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin: 20px 0; }
+
+    .rhythm-card {
+      background: var(--bg-card-2); border: 2px solid var(--border);
+      border-radius: var(--radius); padding: 24px 20px;
+      text-align: center; cursor: pointer;
+      transition: var(--transition); user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .rhythm-card:hover { transform: translateY(-3px); }
+    .rhythm-card.playing { animation: pulse 0.3s ease; }
+
+    .rhythm-card--corazon { --rc: #EF4444; }
+    .rhythm-card--lluvia  { --rc: #3B82F6; }
+    .rhythm-card--reloj   { --rc: #F59E0B; }
+    .rhythm-card--pasos   { --rc: #10B981; }
+    .rhythm-card:hover    { border-color: var(--rc, var(--primary)); }
+    .rhythm-card.playing  { border-color: var(--rc, var(--primary)); background: rgba(139,92,246,0.1); }
+
+    .rhythm-icon  { font-size: 3rem; display: block; margin-bottom: 10px; }
+    .rhythm-name  { font-size: 1rem; font-weight: 800; display: block; margin-bottom: 6px; }
+    .rhythm-desc  { font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; }
+
+    /* ── Visualizer bars ──────────────────────────────────── */
+    .visualizer {
+      display: flex; align-items: flex-end; gap: 4px;
+      height: 60px; margin: 20px 0;
+      background: rgba(0,0,0,0.2);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      overflow: hidden;
+    }
+    .vis-bar {
+      flex: 1; background: var(--primary);
+      border-radius: 3px 3px 0 0;
+      transition: height 0.1s ease;
+      min-height: 3px;
+      opacity: 0.7;
+    }
+    .vis-bar.active { opacity: 1; background: var(--primary-light); }
+
+    /* ── Pattern grid ─────────────────────────────────────── */
+    .pattern-display {
+      display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0;
+      justify-content: center;
+    }
+    .pattern-beat {
+      width: 36px; height: 36px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 700;
+      transition: var(--transition);
+    }
+    .pattern-beat--on  { background: rgba(139,92,246,0.3); border: 1px solid var(--primary); color: var(--primary-light); }
+    .pattern-beat--off { background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text-dimmed); }
+    .pattern-beat.lit  { transform: scale(1.25); background: var(--primary); color: #fff; box-shadow: 0 0 12px var(--primary-glow); }
+
+    /* ── Tap game ─────────────────────────────────────────── */
+    .exercise-section { background: var(--bg-card); border: 1px solid rgba(139,92,246,0.3); border-radius: var(--radius-lg); padding: 32px; margin-top: 36px; }
+    .exercise-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--primary-light); font-weight: 700; margin-bottom: 8px; }
+    .exercise-question { font-size: 1.2rem; font-weight: 800; margin-bottom: 6px; }
+    .exercise-hint     { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 24px; }
+
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .option-btn {
+      padding: 18px 14px; border-radius: var(--radius);
+      border: 2px solid var(--border-bright);
+      background: var(--bg-card-2);
+      color: var(--text); font-family: var(--font);
+      font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; transition: var(--transition);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .option-btn:hover   { border-color: var(--primary); background: rgba(139,92,246,0.1); }
+    .option-btn.correct { background: rgba(16,185,129,0.2); border-color: var(--success); color: var(--success); }
+    .option-btn.wrong   { background: rgba(239,68,68,0.15); border-color: var(--danger);  color: var(--danger); }
+
+    .quiz-play-btn {
+      width: 100%; padding: 18px 24px;
+      background: rgba(139,92,246,0.1); border: 2px solid rgba(139,92,246,0.3);
+      border-radius: var(--radius); cursor: pointer; color: var(--text);
+      font-family: var(--font); font-size: 1rem; font-weight: 700;
+      transition: var(--transition); margin-bottom: 16px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .quiz-play-btn:hover { background: rgba(139,92,246,0.2); border-color: var(--primary); }
+
+    .exercise-feedback { margin-top: 16px; padding: 14px 18px; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.95rem; display: none; }
+    .exercise-feedback.show { display: block; animation: fadeInUp 0.3s ease; }
+    .exercise-feedback.ok  { background: rgba(16,185,129,0.15); color: var(--success); border: 1px solid rgba(16,185,129,0.3); }
+    .exercise-feedback.err { background: rgba(239,68,68,0.12); color: var(--danger); border: 1px solid rgba(239,68,68,0.25); }
+
+    .completion-box { margin-top: 32px; background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(6,214,160,0.05)); border: 1px solid rgba(16,185,129,0.35); border-radius: var(--radius-lg); padding: 36px; text-align: center; display: none; }
+    .completion-box.show { display: block; animation: fadeInUp 0.5s ease; }
+    .completion-stars { font-size: 2rem; margin: 12px 0; }
+    .completion-box h3 { margin-bottom: 8px; }
+    .completion-box p  { margin-bottom: 20px; }
+    .nav-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+
+    @media (max-width: 480px) {
+      .theory-card { padding: 20px; }
+      .exercise-section { padding: 20px; }
+      .rhythm-grid { grid-template-columns: 1fr 1fr; }
+      .options-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="lesson-header">
+    <a href="index.html" class="back-btn">← Nivel 0</a>
+    <div class="lesson-header-info">
+      <div class="lesson-label">Nivel 0 · Lección 3 de 4</div>
+      <div class="lesson-header-title">El ritmo está en todas partes</div>
+    </div>
+    <div class="progress-dots">
+      <div class="dot dot--done"   title="Lección 1"></div>
+      <div class="dot dot--done"   title="Lección 2"></div>
+      <div class="dot dot--active" title="Lección 3 — aquí estás"></div>
+      <div class="dot" title="Test final"></div>
+    </div>
+  </header>
+
+  <div class="lesson-page">
+
+    <!-- Bloque 1: ritmo en la naturaleza -->
+    <div class="theory-card">
+      <h3>🌍 El ritmo está en todas partes</h3>
+      <p>
+        El ritmo no es solo cosa de músicos. Está en tu latido, en la lluvia,
+        en el tic-tac de un reloj, en tus pasos al caminar.
+        La música organiza esos ritmos naturales en <span class="highlight">patrones</span>
+        que podemos escuchar, sentir y leer.
+      </p>
+    </div>
+
+    <!-- Bloque 2: explorador de ritmos -->
+    <div class="theory-card">
+      <h3>🎛️ Explora ritmos de la naturaleza</h3>
+      <p style="margin-bottom:20px">Pulsa cada tarjeta para escuchar el ritmo y ver su patrón:</p>
+
+      <div class="rhythm-grid">
+        <div class="rhythm-card rhythm-card--corazon" onclick="playRhythm('corazon')" id="rc-corazon">
+          <span class="rhythm-icon">❤️</span>
+          <span class="rhythm-name">Corazón</span>
+          <span class="rhythm-desc">Lento y constante. «Pum-pum… Pum-pum…»</span>
+        </div>
+        <div class="rhythm-card rhythm-card--lluvia" onclick="playRhythm('lluvia')" id="rc-lluvia">
+          <span class="rhythm-icon">🌧️</span>
+          <span class="rhythm-name">Lluvia</span>
+          <span class="rhythm-desc">Rápido e irregular. Las gotas no siempre caen igual.</span>
+        </div>
+        <div class="rhythm-card rhythm-card--reloj" onclick="playRhythm('reloj')" id="rc-reloj">
+          <span class="rhythm-icon">⏰</span>
+          <span class="rhythm-name">Reloj</span>
+          <span class="rhythm-desc">Perfecto y mecánico. Tic-tac sin variación.</span>
+        </div>
+        <div class="rhythm-card rhythm-card--pasos" onclick="playRhythm('pasos')" id="rc-pasos">
+          <span class="rhythm-icon">👟</span>
+          <span class="rhythm-name">Pasos</span>
+          <span class="rhythm-desc">Regular pero vivo. Izquierda-derecha.</span>
+        </div>
+      </div>
+
+      <!-- Visualizer de barras -->
+      <div class="visualizer" id="visualizer">
+        <!-- generado por JS -->
+      </div>
+
+      <!-- Patrón en cuadrados -->
+      <div class="pattern-display" id="patternDisplay">
+        <!-- generado por JS -->
+      </div>
+    </div>
+
+    <!-- Bloque 3: qué es el ritmo musical -->
+    <div class="theory-card">
+      <h3>🎼 ¿Qué hace especial al ritmo musical?</h3>
+      <p>
+        En música, el ritmo es un <span class="highlight">patrón organizado</span> de sonidos y silencios.
+        A diferencia de la lluvia (que es aleatoria), la música tiene un ritmo que
+        se <em>repite</em> y que podemos <em>anticipar</em>.
+        Esa anticipación es lo que nos hace mover el cuerpo cuando escuchamos música.
+      </p>
+    </div>
+
+    <!-- Ejercicio -->
+    <div class="exercise-section">
+      <div class="exercise-title">✏️ Ejercicio</div>
+      <div class="exercise-question">¿A qué suena este ritmo?</div>
+      <div class="exercise-hint">
+        Escucha el patrón y elige a qué se parece más. ¡Son 3 rondas!
+      </div>
+
+      <button class="quiz-play-btn" id="quizPlayBtn" onclick="playQuiz()">
+        <span style="font-size:1.6rem">▶️</span>
+        <span id="quizPlayLabel">Escuchar patrón misterioso</span>
+      </button>
+
+      <div class="options-grid" id="optionsGrid">
+        <button class="option-btn" onclick="checkQuiz('corazon')" id="opt-corazon">❤️ Corazón</button>
+        <button class="option-btn" onclick="checkQuiz('lluvia')"  id="opt-lluvia">🌧️ Lluvia</button>
+        <button class="option-btn" onclick="checkQuiz('reloj')"   id="opt-reloj">⏰ Reloj</button>
+        <button class="option-btn" onclick="checkQuiz('pasos')"   id="opt-pasos">👟 Pasos</button>
+      </div>
+
+      <div class="exercise-feedback" id="exFeedback"></div>
+      <div style="text-align:center; margin-top:16px; font-size:0.9rem; color:var(--text-dimmed)" id="quizScore">
+        Ronda 1 de 3
+      </div>
+    </div>
+
+    <!-- Completion -->
+    <div class="completion-box" id="completionBox">
+      <div style="font-size:3rem">🎉</div>
+      <h3>¡Lección completada!</h3>
+      <div class="completion-stars" id="completionStars">⭐⭐⭐</div>
+      <p id="completionMsg">¡Fantástico! Ya sabes reconocer ritmos y entiendes cómo están presentes en el mundo que te rodea.</p>
+      <div class="nav-buttons">
+        <a href="index.html" class="btn btn--ghost">↩ Volver al nivel</a>
+        <a href="leccion-4.html" class="btn btn--primary btn--lg">Test final →</a>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="../js/course.js"></script>
+  <script>
+    // =========================================================
+    // RHYTHM DEFINITIONS
+    // =========================================================
+    // Each rhythm: array of {delay_ms, vol}
+    const rhythms = {
+      corazon: {
+        pattern: [1,0,1,0,0,0,1,0,1,0,0,0],  // patrón visual
+        beats: [
+          {d:0, f:120, t:'sine', v:0.7},
+          {d:200, f:90, t:'sine', v:0.4},
+          {d:900, f:120, t:'sine', v:0.7},
+          {d:1100, f:90, t:'sine', v:0.4},
+        ],
+        color: '#EF4444'
+      },
+      lluvia: {
+        pattern: [1,0,1,1,0,1,0,1,1,0,1,0],
+        beats: [
+          {d:0,   f:1200, t:'sine', v:0.2},
+          {d:130, f:1800, t:'sine', v:0.15},
+          {d:250, f:900,  t:'sine', v:0.18},
+          {d:310, f:2000, t:'sine', v:0.12},
+          {d:430, f:1400, t:'sine', v:0.2},
+          {d:520, f:1600, t:'sine', v:0.14},
+        ],
+        color: '#3B82F6'
+      },
+      reloj: {
+        pattern: [1,0,1,0,1,0,1,0,1,0,1,0],
+        beats: [
+          {d:0,   f:800, t:'square', v:0.25},
+          {d:500, f:600, t:'square', v:0.2},
+          {d:1000,f:800, t:'square', v:0.25},
+          {d:1500,f:600, t:'square', v:0.2},
+        ],
+        color: '#F59E0B'
+      },
+      pasos: {
+        pattern: [1,0,0,0,1,0,0,0,1,0,0,0],
+        beats: [
+          {d:0,   f:180, t:'triangle', v:0.6},
+          {d:550, f:200, t:'triangle', v:0.5},
+          {d:1100,f:180, t:'triangle', v:0.6},
+          {d:1650,f:200, t:'triangle', v:0.5},
+        ],
+        color: '#10B981'
+      }
+    };
+
+    // Init visualizer bars
+    const VIS_BARS = 16;
+    const vis = document.getElementById('visualizer');
+    vis.innerHTML = Array.from({length: VIS_BARS}, (_, i) =>
+      `<div class="vis-bar" id="vb${i}" style="height:${Math.random()*20+5}px"></div>`
+    ).join('');
+
+    // Init pattern display
+    const pd = document.getElementById('patternDisplay');
+    pd.innerHTML = Array.from({length:12}, (_, i) =>
+      `<div class="pattern-beat pattern-beat--off" id="pb${i}">—</div>`
+    ).join('');
+
+    let visInterval;
+
+    function playRhythm(name) {
+      const r = rhythms[name];
+
+      // Visual: card pulse
+      document.querySelectorAll('.rhythm-card').forEach(c => c.classList.remove('playing'));
+      document.getElementById('rc-' + name).classList.add('playing');
+
+      // Pattern squares
+      r.pattern.forEach((b, i) => {
+        const el = document.getElementById('pb' + i);
+        if (!el) return;
+        el.className = 'pattern-beat ' + (b ? 'pattern-beat--on' : 'pattern-beat--off');
+        el.textContent = b ? '♩' : '—';
+      });
+
+      // Animate pattern squares in sync with beats
+      r.beats.forEach((beat, bi) => {
+        const patIdx = r.pattern.findIndex((b, i) => b && bi === r.pattern.slice(0, i+1).filter(x=>x).length - 1);
+        setTimeout(() => {
+          if (patIdx >= 0) {
+            const el = document.getElementById('pb' + patIdx);
+            if (el) { el.classList.add('lit'); setTimeout(() => el.classList.remove('lit'), 200); }
+          }
+          AudioEngine.tone(beat.f, 0.2, beat.t, beat.v);
+        }, beat.d);
+      });
+
+      // Visualizer animate
+      clearInterval(visInterval);
+      visInterval = setInterval(() => {
+        for (let i = 0; i < VIS_BARS; i++) {
+          const el = document.getElementById('vb' + i);
+          if (el) el.style.height = (Math.random() * 35 + 5) + 'px';
+        }
+      }, 100);
+      setTimeout(() => clearInterval(visInterval), 2200);
+    }
+
+    // =========================================================
+    // QUIZ
+    // =========================================================
+    const quizOrder = ['reloj', 'corazon', 'lluvia']; // 3 rondas
+    let quizRound   = 0;
+    let quizScore   = 0;
+    let quizPlayed  = false;
+    let roundDone   = false;
+
+    function playQuiz() {
+      if (quizRound >= quizOrder.length) return;
+      const name = quizOrder[quizRound];
+      playRhythm(name);
+      quizPlayed = true;
+      document.getElementById('quizPlayLabel').textContent = 'Escuchar de nuevo';
+    }
+
+    function checkQuiz(choice) {
+      if (!quizPlayed || roundDone) return;
+      roundDone = true;
+      const correct = quizOrder[quizRound] === choice;
+      if (correct) quizScore++;
+
+      // Button feedback
+      document.querySelectorAll('.option-btn').forEach(b => {
+        if (b.id === 'opt-' + choice)          b.classList.add(correct ? 'correct' : 'wrong');
+        if (b.id === 'opt-' + quizOrder[quizRound]) b.classList.add('correct');
+      });
+
+      const fb = document.getElementById('exFeedback');
+      const names = { corazon:'Corazón ❤️', lluvia:'Lluvia 🌧️', reloj:'Reloj ⏰', pasos:'Pasos 👟' };
+      fb.textContent = correct
+        ? `✅ ¡Exacto! Era el ritmo del ${names[quizOrder[quizRound]]}.`
+        : `❌ Era el ${names[quizOrder[quizRound]]}. Inténtalo de nuevo la próxima vez.`;
+      fb.className = 'exercise-feedback show ' + (correct ? 'ok' : 'err');
+      correct ? AudioEngine.tone(880, 0.2, 'sine', 0.3) : AudioEngine.error();
+
+      quizRound++;
+      const scoreEl = document.getElementById('quizScore');
+
+      if (quizRound < quizOrder.length) {
+        scoreEl.textContent = `Ronda ${quizRound + 1} de ${quizOrder.length} · Aciertos: ${quizScore}`;
+        setTimeout(() => {
+          roundDone = false; quizPlayed = false;
+          document.querySelectorAll('.option-btn').forEach(b => b.className = 'option-btn');
+          fb.className = 'exercise-feedback';
+          document.getElementById('quizPlayLabel').textContent = 'Escuchar patrón misterioso';
+        }, 1800);
+      } else {
+        scoreEl.textContent = `Resultado: ${quizScore} de ${quizOrder.length} correctas`;
+        setTimeout(() => showCompletion(), 1500);
+      }
+    }
+
+    function showCompletion() {
+      const stars = quizScore >= 3 ? 3 : quizScore === 2 ? 2 : 1;
+      Progress.save('n0-l3', stars);
+      document.getElementById('completionStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3-stars);
+      document.getElementById('completionMsg').textContent =
+        stars === 3 ? '¡Oído perfecto! Reconoces ritmos a la primera.'
+        : stars === 2 ? '¡Muy bien! Ya distingues la mayoría de ritmos.'
+        : '¡Ya entiendes el concepto de ritmo! Practica escuchando más patrones.';
+      document.getElementById('completionBox').classList.add('show');
+      AudioEngine.success();
+    }
+  </script>
+</body>
+</html>

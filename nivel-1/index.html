@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nivel 1 — Próximamente | MusicaLee</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    body { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; text-align: center; padding: 24px; }
+    .soon-card { max-width: 500px; background: var(--bg-card); border: 1px solid var(--border-bright); border-radius: var(--radius-lg); padding: 56px 40px; }
+    .soon-emoji { font-size: 4rem; display: block; margin-bottom: 20px; animation: bounce 2s ease infinite; }
+    .soon-card h1 { font-size: 1.8rem; margin-bottom: 10px; }
+    .soon-card p  { margin-bottom: 28px; }
+    .coming-list  { text-align: left; background: var(--bg-card-2); border-radius: var(--radius-sm); padding: 20px 24px; margin: 0 0 28px; }
+    .coming-list li { font-size: 0.9rem; color: var(--text-muted); padding: 6px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+    .coming-list li:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="soon-card">
+    <span class="soon-emoji">🎼</span>
+    <h1>Nivel 1 — <span class="text-gradient">Próximamente</span></h1>
+    <p>El pentagrama, la clave de Sol y las siete notas están en camino. ¡Termina el Nivel 0 mientras tanto!</p>
+    <ul class="coming-list">
+      <li>📖 Las cinco líneas del pentagrama</li>
+      <li>🎵 La Clave de Sol</li>
+      <li>🎹 Do, Re, Mi, Fa, Sol, La, Si</li>
+      <li>🎶 Tu primera melodía</li>
+    </ul>
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <a href="../nivel-0/index.html" class="btn btn--primary">← Volver al Nivel 0</a>
+      <a href="../index.html" class="btn btn--ghost">Ir al inicio</a>
+    </div>
+  </div>
+</body>
+</html>

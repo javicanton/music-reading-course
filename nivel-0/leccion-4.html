@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Final — Nivel 0 | MusicaLee</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .lesson-header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,24,0.92); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px; display: flex; align-items: center; gap: 16px;
+    }
+    .back-btn { font-size: 0.88rem; font-weight: 700; color: var(--text-muted); text-decoration: none; display: flex; align-items: center; gap: 5px; transition: var(--transition); white-space: nowrap; }
+    .back-btn:hover { color: var(--primary-light); }
+    .lesson-header-info { flex: 1; min-width: 0; }
+    .lesson-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--warning); margin-bottom: 2px; }
+    .lesson-header-title { font-size: 1rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .progress-dots { display: flex; gap: 6px; flex-shrink: 0; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-bright); transition: var(--transition); }
+    .dot--done   { background: var(--success); }
+    .dot--active { background: var(--warning); transform: scale(1.3); }
+
+    .lesson-page { max-width: 700px; margin: 0 auto; padding: 40px 24px 100px; }
+
+    /* ── Intro screen ─────────────────────────────────────── */
+    #introScreen {
+      text-align: center;
+      background: var(--bg-card);
+      border: 1px solid rgba(245,158,11,0.3);
+      border-radius: var(--radius-lg);
+      padding: 48px 32px;
+      animation: fadeInUp 0.4s ease;
+    }
+    #introScreen .intro-icon { font-size: 4rem; display: block; margin-bottom: 16px; }
+    #introScreen h2 { margin-bottom: 12px; }
+    #introScreen p  { margin-bottom: 28px; max-width: 480px; margin-left: auto; margin-right: auto; }
+    .test-rules {
+      background: var(--bg-card-2); border-radius: var(--radius-sm);
+      padding: 20px 24px; text-align: left; margin-bottom: 28px;
+    }
+    .test-rules li { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px; padding-left: 4px; }
+
+    /* ── Quiz screen ──────────────────────────────────────── */
+    #quizScreen { display: none; }
+
+    .quiz-progress-bar {
+      height: 5px;
+      background: var(--border-bright);
+      border-radius: 3px;
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+    .quiz-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--warning), #FCD34D);
+      border-radius: 3px;
+      transition: width 0.5s ease;
+    }
+
+    .question-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      animation: fadeInUp 0.35s ease;
+    }
+    .q-num { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--warning); margin-bottom: 8px; }
+    .q-text { font-size: 1.25rem; font-weight: 800; line-height: 1.4; margin-bottom: 8px; }
+    .q-audio-hint { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 24px; display: flex; align-items: center; gap: 8px; }
+
+    .q-play-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-radius: 50px;
+      background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.4);
+      color: var(--warning); font-family: var(--font);
+      font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; transition: var(--transition); margin-bottom: 20px;
+    }
+    .q-play-btn:hover { background: rgba(245,158,11,0.25); }
+
+    .options-list { display: flex; flex-direction: column; gap: 10px; }
+    .opt {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px 20px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-bright);
+      background: var(--bg-card-2);
+      color: var(--text);
+      font-family: var(--font); font-size: 0.95rem; font-weight: 600;
+      cursor: pointer; transition: var(--transition); text-align: left;
+      width: 100%;
+    }
+    .opt:hover   { border-color: var(--warning); background: rgba(245,158,11,0.08); }
+    .opt.correct { border-color: var(--success); background: rgba(16,185,129,0.15); color: var(--success); }
+    .opt.wrong   { border-color: var(--danger);  background: rgba(239,68,68,0.12);  color: var(--danger);  }
+    .opt .opt-letter {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--border-bright);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 800; flex-shrink: 0;
+    }
+    .opt.correct .opt-letter { background: var(--success); color: #fff; }
+    .opt.wrong   .opt-letter { background: var(--danger);  color: #fff; }
+
+    .q-feedback {
+      margin-top: 16px; padding: 14px 18px;
+      border-radius: var(--radius-sm); font-weight: 700; font-size: 0.92rem;
+      display: none;
+    }
+    .q-feedback.show { display: block; animation: fadeInUp 0.3s ease; }
+    .q-feedback.ok  { background: rgba(16,185,129,0.15); color: var(--success); border: 1px solid rgba(16,185,129,0.3); }
+    .q-feedback.err { background: rgba(239,68,68,0.12); color: var(--danger); border: 1px solid rgba(239,68,68,0.25); }
+
+    .next-btn-wrap { text-align: center; margin-top: 24px; }
+
+    /* ── Results screen ───────────────────────────────────── */
+    #resultsScreen { display: none; }
+
+    .results-card {
+      text-align: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-lg);
+      padding: 48px 32px;
+      animation: fadeInUp 0.5s ease;
+    }
+    .results-icon  { font-size: 4rem; display: block; margin-bottom: 16px; }
+    .results-score { font-size: 3.5rem; font-weight: 900; color: var(--warning); margin: 8px 0; }
+    .results-stars { font-size: 2.5rem; margin: 12px 0; }
+    .results-card h2 { margin-bottom: 8px; }
+    .results-card p  { margin-bottom: 0; }
+
+    .results-breakdown {
+      display: flex; flex-direction: column; gap: 8px;
+      margin: 24px 0; text-align: left;
+    }
+    .result-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px; border-radius: var(--radius-sm);
+      background: var(--bg-card-2); font-size: 0.88rem;
+    }
+    .result-row.ok  { border-left: 3px solid var(--success); }
+    .result-row.err { border-left: 3px solid var(--danger);  }
+
+    .unlock-box {
+      margin-top: 24px;
+      background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(96,165,250,0.06));
+      border: 1px solid rgba(59,130,246,0.35);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+    }
+    .unlock-box h4 { color: #60A5FA; margin-bottom: 8px; font-size: 1.05rem; }
+    .unlock-box p  { font-size: 0.88rem; margin-bottom: 16px; }
+
+    .results-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+
+    @media (max-width: 480px) {
+      #introScreen, .question-card, .results-card { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="lesson-header">
+    <a href="index.html" class="back-btn">← Nivel 0</a>
+    <div class="lesson-header-info">
+      <div class="lesson-label">📝 Test final · Nivel 0</div>
+      <div class="lesson-header-title">¿Listo para leer música?</div>
+    </div>
+    <div class="progress-dots">
+      <div class="dot dot--done"   title="Lección 1"></div>
+      <div class="dot dot--done"   title="Lección 2"></div>
+      <div class="dot dot--done"   title="Lección 3"></div>
+      <div class="dot dot--active" title="Test final — aquí estás"></div>
+    </div>
+  </header>
+
+  <div class="lesson-page">
+
+    <!-- Pantalla de intro -->
+    <div id="introScreen">
+      <span class="intro-icon">📝</span>
+      <h2>Test final del <span class="text-gradient">Nivel 0</span></h2>
+      <p>Comprueba cuánto has aprendido en este nivel. Son 5 preguntas sobre sonido, silencio y ritmo.</p>
+      <ul class="test-rules">
+        <li>✅ 5 preguntas de opción múltiple</li>
+        <li>✅ Algunos sonidos para escuchar</li>
+        <li>✅ Recibirás 1-3 estrellas según tu resultado</li>
+        <li>✅ Con 3 o más aciertos desbloqueas el Nivel 1</li>
+        <li>🔄 Puedes repetir el test cuantas veces quieras</li>
+      </ul>
+      <button class="btn btn--primary btn--lg" onclick="startTest()">
+        🚀 Empezar el test
+      </button>
+    </div>
+
+    <!-- Pantalla de quiz -->
+    <div id="quizScreen">
+      <div class="quiz-progress-bar">
+        <div class="quiz-progress-fill" id="qProgressFill" style="width:0%"></div>
+      </div>
+
+      <div class="question-card" id="questionCard">
+        <div class="q-num" id="qNum">Pregunta 1 de 5</div>
+        <div class="q-text" id="qText">Pregunta cargando…</div>
+        <div class="q-audio-hint" id="qAudioHint" style="display:none">
+          🎧 Escucha el sonido antes de responder:
+          <button class="q-play-btn" id="qPlayBtn" onclick="playQuestionAudio()">▶ Escuchar</button>
+        </div>
+        <div class="options-list" id="optionsList"></div>
+        <div class="q-feedback" id="qFeedback"></div>
+        <div class="next-btn-wrap">
+          <button class="btn btn--primary" id="nextBtn" onclick="nextQuestion()" style="display:none">
+            Siguiente →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pantalla de resultados -->
+    <div id="resultsScreen">
+      <div class="results-card">
+        <span class="results-icon" id="resultsIcon">🎉</span>
+        <h2 id="resultsTitle">¡Has completado el test!</h2>
+        <div class="results-score" id="resultsScore">0/5</div>
+        <div class="results-stars" id="resultsStars">⭐⭐⭐</div>
+        <p id="resultsMsg"></p>
+
+        <div class="results-breakdown" id="resultsBreakdown"></div>
+
+        <div class="unlock-box" id="unlockBox" style="display:none">
+          <h4>🔓 ¡Nivel 1 desbloqueado!</h4>
+          <p>Ya puedes empezar a aprender el pentagrama y las notas musicales.</p>
+          <a href="../nivel-1/index.html" class="btn btn--primary">Ir al Nivel 1 — El Pentagrama →</a>
+        </div>
+
+        <div class="results-actions">
+          <button class="btn btn--ghost" onclick="retryTest()">🔄 Repetir test</button>
+          <a href="index.html" class="btn btn--ghost">↩ Volver al nivel</a>
+          <a href="../index.html" class="btn btn--primary">Ir al inicio 🏠</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="../js/course.js"></script>
+  <script>
+    // =========================================================
+    // QUESTIONS
+    // =========================================================
+    const QUESTIONS = [
+      {
+        text: '¿Qué produce el sonido?',
+        options: ['La luz solar', 'Las vibraciones del aire', 'El calor', 'Los colores'],
+        correct: 1,
+        feedback: '✅ ¡Exacto! El sonido son vibraciones que viajan por el aire hasta tus oídos.',
+        wrongFeedback: '❌ El sonido son vibraciones del aire. Un objeto que vibra hace que el aire a su alrededor también vibre.'
+      },
+      {
+        text: '¿Cuál de estos instrumentos suena más agudo?',
+        options: ['Contrabajo 🎸', 'Tuba 🎺', 'Flauta travesera 🎶', 'Bombo 🥁'],
+        correct: 2,
+        hasAudio: true,
+        audioFreqs: [60, 120, 1047, 80], // frecuencias para cada opción
+        feedback: '✅ ¡Correcto! La flauta travesera tiene la frecuencia más alta (sonido más agudo).',
+        wrongFeedback: '❌ La flauta travesera es el instrumento más agudo de la lista. El contrabajo, la tuba y el bombo producen sonidos graves.'
+      },
+      {
+        text: '¿Qué es el SILENCIO en la música?',
+        options: [
+          'Un error del músico',
+          'Una pausa sin sonido, igual de importante que el sonido',
+          'Un ruido de fondo',
+          'El momento de aplaudir'
+        ],
+        correct: 1,
+        feedback: '✅ ¡Perfecto! El silencio no es un error. Es una pausa que forma parte de la música.',
+        wrongFeedback: '❌ El silencio es una pausa intencionada. Sin silencios, la música sería un ruido continuo sin forma.'
+      },
+      {
+        text: '¿A qué se parece el PULSO en la música?',
+        options: [
+          'A una ola del mar (irregular)',
+          'Al latido del corazón (constante)',
+          'Al ruido de la lluvia (aleatorio)',
+          'Al viento (cambiante)'
+        ],
+        correct: 1,
+        hasAudio: true,
+        audioType: 'pulse',
+        feedback: '✅ ¡Muy bien! El pulso es el latido constante de la música, igual que tu corazón.',
+        wrongFeedback: '❌ El pulso musical es como el latido del corazón: regular, constante y siempre presente.'
+      },
+      {
+        text: '¿Qué es el RITMO musical?',
+        options: [
+          'Solo la velocidad de la música',
+          'El color de los instrumentos',
+          'Un patrón organizado de sonidos y silencios',
+          'La altura de las notas'
+        ],
+        correct: 2,
+        feedback: '✅ ¡Exacto! El ritmo es un patrón organizado de sonidos y silencios que se repite.',
+        wrongFeedback: '❌ El ritmo es un patrón organizado de sonidos y silencios. No es solo velocidad, ni altura, ni color.'
+      }
+    ];
+
+    // =========================================================
+    // STATE
+    // =========================================================
+    let currentQ   = 0;
+    let score      = 0;
+    let answered   = false;
+    let userAnswers = [];
+
+    // =========================================================
+    // FLOW
+    // =========================================================
+    function startTest() {
+      currentQ   = 0;
+      score      = 0;
+      answered   = false;
+      userAnswers = [];
+      document.getElementById('introScreen').style.display  = 'none';
+      document.getElementById('quizScreen').style.display   = 'block';
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentQ];
+      answered = false;
+
+      document.getElementById('qNum').textContent = `Pregunta ${currentQ + 1} de ${QUESTIONS.length}`;
+      document.getElementById('qText').textContent = q.text;
+      document.getElementById('qFeedback').className = 'q-feedback';
+      document.getElementById('nextBtn').style.display = 'none';
+      document.getElementById('qProgressFill').style.width = ((currentQ / QUESTIONS.length) * 100) + '%';
+
+      // Audio hint
+      const audioHint = document.getElementById('qAudioHint');
+      audioHint.style.display = q.hasAudio ? 'flex' : 'none';
+
+      // Options
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('optionsList').innerHTML = q.options.map((opt, i) =>
+        `<button class="opt" id="opt${i}" onclick="selectOption(${i})">
+          <span class="opt-letter">${letters[i]}</span>
+          ${opt}
+        </button>`
+      ).join('');
+
+      // Animate card
+      const card = document.getElementById('questionCard');
+      card.style.animation = 'none';
+      void card.offsetWidth;
+      card.style.animation = 'fadeInUp 0.35s ease';
+    }
+
+    function playQuestionAudio() {
+      const q = QUESTIONS[currentQ];
+      if (!q.hasAudio) return;
+
+      if (q.audioFreqs) {
+        // Play a sample to hint at the answer — we play only the correct one
+        // Actually play a mid-range hint, not the answer
+        AudioEngine.tone(q.audioFreqs[q.correct], 0.8, 'sine', 0.45);
+        document.getElementById('qPlayBtn').textContent = '🔊 Reproduciendo…';
+        setTimeout(() => document.getElementById('qPlayBtn').textContent = '▶ Escuchar de nuevo', 1000);
+      } else if (q.audioType === 'pulse') {
+        // Play a pulse pattern
+        [0, 600, 1200, 1800].forEach(d =>
+          setTimeout(() => AudioEngine.click(0.6), d)
+        );
+        document.getElementById('qPlayBtn').textContent = '🔊 Reproduciendo…';
+        setTimeout(() => document.getElementById('qPlayBtn').textContent = '▶ Escuchar de nuevo', 2200);
+      }
+    }
+
+    function selectOption(idx) {
+      if (answered) return;
+      answered = true;
+
+      const q       = QUESTIONS[currentQ];
+      const correct = idx === q.correct;
+      if (correct) score++;
+      userAnswers.push({ idx, correct });
+
+      // Highlight buttons
+      for (let i = 0; i < q.options.length; i++) {
+        const el = document.getElementById('opt' + i);
+        if (i === q.correct) el.classList.add('correct');
+        if (i === idx && !correct) el.classList.add('wrong');
+        el.style.pointerEvents = 'none';
+      }
+
+      // Feedback
+      const fb = document.getElementById('qFeedback');
+      fb.textContent = correct ? q.feedback : q.wrongFeedback;
+      fb.className   = 'q-feedback show ' + (correct ? 'ok' : 'err');
+      correct ? AudioEngine.tone(880, 0.2, 'sine', 0.3) : AudioEngine.error();
+
+      document.getElementById('nextBtn').style.display = 'inline-flex';
+      document.getElementById('nextBtn').textContent   =
+        currentQ < QUESTIONS.length - 1 ? 'Siguiente →' : 'Ver resultados →';
+    }
+
+    function nextQuestion() {
+      currentQ++;
+      if (currentQ < QUESTIONS.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    // =========================================================
+    // RESULTS
+    // =========================================================
+    function showResults() {
+      document.getElementById('quizScreen').style.display   = 'none';
+      document.getElementById('resultsScreen').style.display = 'block';
+
+      const stars = score >= 5 ? 3 : score >= 3 ? 2 : 1;
+      Progress.save('n0-l4', stars);
+
+      document.getElementById('resultsScore').textContent = `${score}/5`;
+      document.getElementById('resultsStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+
+      const [icon, title, msg] =
+        score === 5 ? ['🏆', '¡Resultado perfecto!', 'Dominas todos los conceptos del Nivel 0. ¡Estás listo para leer música!']
+        : score >= 3 ? ['🎉', '¡Bien hecho!', 'Has superado el test. Tienes una base sólida para continuar.']
+        : ['💪', '¡Sigue intentándolo!', 'Repasa las lecciones y vuelve a intentarlo. ¡Tú puedes!'];
+
+      document.getElementById('resultsIcon').textContent = icon;
+      document.getElementById('resultsTitle').textContent = title;
+      document.getElementById('resultsMsg').textContent   = msg;
+
+      // Update progress bar to 100%
+      document.getElementById('qProgressFill').style.width = '100%';
+
+      // Breakdown
+      const breakdown = document.getElementById('resultsBreakdown');
+      breakdown.innerHTML = QUESTIONS.map((q, i) => {
+        const ua = userAnswers[i];
+        return `<div class="result-row ${ua.correct ? 'ok' : 'err'}">
+          <span>${ua.correct ? '✅' : '❌'}</span>
+          <span style="flex:1">${q.text}</span>
+        </div>`;
+      }).join('');
+
+      if (score >= 3) {
+        document.getElementById('unlockBox').style.display = 'block';
+        AudioEngine.success();
+      } else {
+        AudioEngine.tone(330, 0.5, 'sine', 0.3);
+      }
+    }
+
+    function retryTest() {
+      document.getElementById('resultsScreen').style.display = 'none';
+      startTest();
+    }
+  </script>
+</body>
+</html>

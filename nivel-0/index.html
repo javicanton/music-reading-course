@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nivel 0 — El Mundo del Sonido | MusicaLee</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    /* ── Layout ── */
+    .level-header {
+      background: linear-gradient(135deg, #8B5CF6 0%, #C084FC 100%);
+      padding: 80px 24px 60px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .level-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 60% 40%, rgba(255,255,255,0.1), transparent 65%);
+    }
+    .back-link {
+      position: absolute;
+      top: 20px; left: 24px;
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.9rem; font-weight: 700;
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+    .back-link:hover { color: #fff; transform: translateX(-3px); }
+    .level-emoji { font-size: 4rem; display: block; margin-bottom: 12px; }
+    .level-header h1 { color: #fff; margin-bottom: 10px; }
+    .level-header p  { color: rgba(255,255,255,0.85); max-width: 500px; margin: 0 auto; font-size: 1.1rem; }
+
+    .level-stats {
+      display: flex; justify-content: center; gap: 32px;
+      background: rgba(0,0,0,0.25);
+      padding: 16px 24px;
+      flex-wrap: wrap;
+    }
+    .level-stat { text-align: center; color: #fff; }
+    .level-stat strong { display: block; font-size: 1.4rem; font-weight: 900; }
+    .level-stat span   { font-size: 0.78rem; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.06em; }
+
+    /* ── Progress bar header ── */
+    .level-progress-bar {
+      height: 5px;
+      background: rgba(255,255,255,0.2);
+      width: 100%;
+    }
+    .level-progress-fill {
+      height: 100%;
+      background: #fff;
+      transition: width 0.6s ease;
+    }
+
+    /* ── Main content ── */
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--primary-light);
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    /* ── Lesson cards ── */
+    .lessons-list { display: flex; flex-direction: column; gap: 16px; margin-bottom: 48px; }
+
+    .lesson-card {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      text-decoration: none;
+      color: inherit;
+      transition: var(--transition);
+      position: relative;
+    }
+    .lesson-card:hover:not(.lesson-card--locked) {
+      border-color: #8B5CF6;
+      transform: translateX(4px);
+      box-shadow: -4px 0 0 #8B5CF6, var(--shadow-sm);
+    }
+    .lesson-card--done    { border-color: rgba(16,185,129,0.3); }
+    .lesson-card--active  { border-color: rgba(139,92,246,0.5); background: rgba(139,92,246,0.07); }
+    .lesson-card--locked  { opacity: 0.5; cursor: not-allowed; }
+
+    .lesson-num {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; font-weight: 900;
+      flex-shrink: 0;
+    }
+    .lesson-num--pending { background: var(--bg-card-2); color: var(--text-muted); font-size: 0.9rem; }
+    .lesson-num--done    { background: rgba(16,185,129,0.15); color: var(--success); }
+    .lesson-num--active  { background: rgba(139,92,246,0.2); color: var(--primary-light); animation: glow 2s ease infinite; }
+    .lesson-num--test    { background: rgba(245,158,11,0.15); color: var(--warning); }
+
+    .lesson-info { flex: 1; min-width: 0; }
+    .lesson-title { font-weight: 800; font-size: 1rem; margin-bottom: 3px; }
+    .lesson-meta  { font-size: 0.83rem; color: var(--text-dimmed); display: flex; gap: 12px; }
+    .lesson-tag {
+      font-size: 0.73rem; font-weight: 700; padding: 2px 8px;
+      border-radius: 50px; background: rgba(245,158,11,0.15); color: var(--warning);
+    }
+
+    .lesson-status { font-size: 1.4rem; flex-shrink: 0; }
+
+    .lesson-stars { display: flex; gap: 2px; font-size: 0.9rem; }
+    .lesson-stars .star     { opacity: 0.25; }
+    .lesson-stars .star--on { opacity: 1; }
+
+    /* ── Connector line between lessons ── */
+    .lesson-connector {
+      width: 2px; height: 16px;
+      background: var(--border);
+      margin: 0 0 0 43px;
+      border-radius: 2px;
+    }
+    .lesson-connector--done { background: linear-gradient(to bottom, var(--success), var(--border)); }
+
+    /* ── Tips box ── */
+    .tip-box {
+      background: rgba(139,92,246,0.1);
+      border: 1px solid rgba(139,92,246,0.25);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-top: 16px;
+    }
+    .tip-box h4 { margin-bottom: 8px; color: var(--primary-light); }
+    .tip-box ul { padding-left: 20px; }
+    .tip-box li { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 6px; }
+
+    @media (max-width: 480px) {
+      .lesson-card { padding: 16px; gap: 14px; }
+      .level-stats { gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header del nivel -->
+  <header class="level-header">
+    <a href="../index.html" class="back-link">← Volver al inicio</a>
+    <span class="level-emoji">🎵</span>
+    <h1>El Mundo del Sonido</h1>
+    <p>Antes de leer música, aprende de qué está hecha: sonidos, silencios y ritmos que nos rodean cada día.</p>
+  </header>
+
+  <!-- Barra de progreso -->
+  <div class="level-progress-bar">
+    <div class="level-progress-fill" id="levelProgressFill" style="width:0%"></div>
+  </div>
+
+  <!-- Stats -->
+  <div class="level-stats">
+    <div class="level-stat">
+      <strong>4</strong><span>Lecciones</span>
+    </div>
+    <div class="level-stat">
+      <strong id="completedCount">0</strong><span>Completadas</span>
+    </div>
+    <div class="level-stat">
+      <strong>≈40 min</strong><span>Duración</span>
+    </div>
+    <div class="level-stat">
+      <strong id="levelStars">0 ⭐</strong><span>Estrellas</span>
+    </div>
+  </div>
+
+  <main>
+    <p class="section-title">Lecciones del nivel</p>
+
+    <div class="lessons-list" id="lessonsList">
+      <!-- Generado por JS -->
+    </div>
+
+    <div class="tip-box">
+      <h4>💡 Cómo funciona este nivel</h4>
+      <ul>
+        <li>Completa las lecciones en orden — cada una construye sobre la anterior.</li>
+        <li>Cada lección dura entre 8 y 15 minutos.</li>
+        <li>Puedes repetir cualquier lección tantas veces como quieras.</li>
+        <li>Al final hay un pequeño test para desbloquear el Nivel 1.</li>
+      </ul>
+    </div>
+  </main>
+
+  <script src="../js/course.js"></script>
+  <script>
+    const LEVEL_ID   = 'nivel-0';
+    const level      = COURSE_DATA.levels.find(l => l.id === LEVEL_ID);
+    const prog       = Progress.getLevelProgress(LEVEL_ID);
+    const allProgress = Progress.getAll();
+
+    // ── Progreso en header ──────────────────────────────────
+    document.getElementById('levelProgressFill').style.width = prog.percent + '%';
+    document.getElementById('completedCount').textContent    = prog.completed;
+
+    const totalStars = level.lessons.reduce((s, l) => s + (allProgress[l.id]?.stars || 0), 0);
+    document.getElementById('levelStars').textContent        = totalStars + ' ⭐';
+
+    // ── Renderizar lista de lecciones ───────────────────────
+    const list = document.getElementById('lessonsList');
+    let html   = '';
+
+    level.lessons.forEach((lesson, idx) => {
+      const p        = allProgress[lesson.id] || { completed: false, stars: 0 };
+      const prevDone = idx === 0 || (allProgress[level.lessons[idx-1].id]?.completed);
+      const isDone   = p.completed;
+      const isActive = !isDone && prevDone;
+      const isLocked = !isDone && !prevDone;
+
+      // Connector
+      if (idx > 0) {
+        html += `<div class="lesson-connector ${allProgress[level.lessons[idx-1].id]?.completed ? 'lesson-connector--done' : ''}"></div>`;
+      }
+
+      // Número / icono
+      let numClass = 'lesson-num--pending';
+      let numContent = (idx + 1).toString();
+      if (isDone)          { numClass = 'lesson-num--done';   numContent = '✓'; }
+      else if (isActive)   { numClass = 'lesson-num--active'; }
+      else if (lesson.isTest) { numClass = 'lesson-num--test'; numContent = '📝'; }
+
+      // Estado
+      let statusIcon = '';
+      if (isDone)        statusIcon = '<span class="lesson-status">✅</span>';
+      else if (isActive) statusIcon = '<span class="lesson-status">▶️</span>';
+      else if (isLocked) statusIcon = '<span class="lesson-status">🔒</span>';
+
+      // Estrellas
+      const stars = isDone
+        ? `<div class="lesson-stars">${starsHTML(p.stars)}</div>`
+        : '';
+
+      html += `
+        <a href="${lesson.url}" class="lesson-card
+          ${isDone ? 'lesson-card--done' : ''}
+          ${isActive ? 'lesson-card--active' : ''}
+          ${isLocked ? 'lesson-card--locked' : ''}"
+          ${isLocked ? 'onclick="return false" aria-disabled="true"' : ''}>
+          <div class="lesson-num ${numClass}">${numContent}</div>
+          <div class="lesson-info">
+            <div class="lesson-title">${lesson.title}</div>
+            <div class="lesson-meta">
+              <span>⏱ ${lesson.duration}</span>
+              ${lesson.isTest ? '<span class="lesson-tag">Test final</span>' : ''}
+              ${isDone ? `<span style="color:var(--success)">Completada</span>` : ''}
+            </div>
+            ${stars}
+          </div>
+          ${statusIcon}
+        </a>`;
+    });
+
+    list.innerHTML = html;
+  </script>
+</body>
+</html>
